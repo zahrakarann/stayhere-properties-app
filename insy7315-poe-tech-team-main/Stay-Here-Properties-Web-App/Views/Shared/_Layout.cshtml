@@ -1,0 +1,231 @@
+﻿@using StayHereProperties.Controllers
+@inject IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - StayHereProperties</title>
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+    @await Html.PartialAsync("_Alerts")
+    @{
+        var roles = new List<string>();
+        var demoRole = AccountController.GetCurrentRole(Context);
+
+        if (!string.IsNullOrEmpty(demoRole))
+            roles.Add(demoRole);
+
+        var isAdmin = roles.Contains("Admin");
+    }
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <strong>StayHereProperties</strong>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                        data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+
+                    <!-- LEFT MENU -->
+                    <ul class="navbar-nav flex-grow-1">
+
+                        <!-- Dashboard -->
+                        <li class="nav-item">
+                            <a class="nav-link text-dark btn-action" asp-controller="Home" asp-action="Index">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        <!-- ADMIN MENU -->
+                        @if (isAdmin)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn-action" asp-controller="Admin" asp-action="Users">
+                                    User Management
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn-action" asp-controller="Admin" asp-action="Communication">
+                                    Communication Console
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn-action" asp-controller="Reports" asp-action="Index">
+                                    Reports
+                                </a>
+                            </li>
+                        }
+                        else
+                        {
+                            <!-- Properties (Property Manager only) -->
+                            @if (roles.Contains("PropertyManager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark btn-action"
+                                       asp-controller="Properties" asp-action="Index">
+                                        Properties
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- Leases (Tenant only) -->
+                            @if (roles.Contains("Tenant"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark btn-action"
+                                       asp-controller="Leases" asp-action="Index">
+                                        Leases
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- Maintenance (Caretaker only) -->
+                            @if (roles.Contains("Caretaker"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark btn-action"
+                                       asp-controller="Maintenance" asp-action="Index">
+                                        Maintenance
+                                    </a>
+                                </li>
+                            }
+
+                            <!-- Reports (PM only) -->
+                            @if (roles.Contains("PropertyManager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark btn-action"
+                                       asp-controller="Reports" asp-action="Index">
+                                        Reports
+                                    </a>
+                                </li>
+                            }
+                        }
+
+                    </ul>
+
+                    <!-- RIGHT MENU -->
+                    <ul class="navbar-nav">
+
+                        <!-- User profile / logout -->
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn-action"
+                                   asp-area="Identity" asp-page="/Account/Manage/Index">
+                                    <i class='bx bx-user'></i> @User.Identity.Name
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <form class="form-inline"
+                                      asp-area="Identity"
+                                      asp-page="/Account/Logout"
+                                      asp-route-returnUrl="@Url.Action("Index", "Home")">
+                                    <button type="submit" class="nav-link btn btn-link text-dark btn-action">
+                                        <i class='bx bx-log-out'></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn-action"
+                                   asp-area="Identity" asp-page="/Account/Register">
+                                    <i class='bx bx-user-plus'></i> Register
+                                </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark btn-action"
+                                   asp-area="Identity" asp-page="/Account/Login">
+                                    <i class='bx bx-log-in'></i> Login
+                                </a>
+                            </li>
+                        }
+
+                        <!-- Demo Mode -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link text-dark btn-action dropdown-toggle"
+                               href="#" role="button" data-bs-toggle="dropdown">
+                                <i class='bx bx-slideshow'></i> Demo Mode
+                            </a>
+
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="SimulateRole" asp-route-role="Admin">
+                                        <i class='bx bx-shield'></i> Demo as Admin
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="SimulateRole" asp-route-role="PropertyManager">
+                                        <i class='bx bx-building'></i> Demo as Property Manager
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="SimulateRole" asp-route-role="Tenant">
+                                        <i class='bx bx-user'></i> Demo as Tenant
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="SimulateRole" asp-route-role="Caretaker">
+                                        <i class='bx bx-wrench'></i> Demo as Caretaker
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="SimulateRole" asp-route-role="ProspectiveTenant">
+                                        <i class='bx bx-user-plus'></i> Demo as Prospective Tenant
+                                    </a>
+                                </li>
+
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="ClearDemo">
+                                        <i class='bx bx-x-circle'></i> Clear Demo
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

@@ -1,0 +1,642 @@
+﻿@{
+    ViewData["Title"] = "Generate Report";
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-plus'></i> Generate New Report</h2>
+        <a asp-controller="Reports" asp-action="Index" class="btn-action">
+            <i class='bx bx-arrow-back'></i> Back to Reports
+        </a>
+    </div>
+
+    <form asp-controller="Reports" asp-action="Generate" method="post" id="reportForm">
+        @Html.AntiForgeryToken()
+        <div class="row g-4">
+            <!-- Report Options -->
+            <div class="col-md-8">
+                <div class="report-form-section">
+                    <h4 class="section-title mb-4"><i class='bx bx-cog'></i> Report Configuration</h4>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Report Type</label>
+                            <select class="form-select" id="reportType" name="ReportType" required>
+                                <option value="">Select Report Type</option>
+                                <option value="financial">Financial Report</option>
+                                <option value="occupancy">Occupancy Report</option>
+                                <option value="maintenance">Maintenance Report</option>
+                                <option value="lease">Lease Expiration Report</option>
+                                <option value="performance">Performance Report</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Report Format</label>
+                            <select class="form-select" id="reportFormat" name="ReportFormat">
+                                <option value="pdf">PDF Document</option>
+                                <option value="excel">Excel Spreadsheet</option>
+                                <option value="csv">CSV File</option>
+                                <option value="html">Web Page</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Improved Date Range Section -->
+                    <div class="date-range-section mt-3">
+                        <label class="form-label">Date Range</label>
+
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <select class="form-select" id="dateRange">
+                                    <option value="custom">Custom Date Range</option>
+                                    <option value="today">Today</option>
+                                    <option value="yesterday">Yesterday</option>
+                                    <option value="this_week">This Week</option>
+                                    <option value="last_week">Last Week</option>
+                                    <option value="this_month">This Month</option>
+                                    <option value="last_month">Last Month</option>
+                                    <option value="this_quarter">This Quarter</option>
+                                    <option value="last_quarter">Last Quarter</option>
+                                    <option value="this_year">This Year</option>
+                                    <option value="last_year">Last Year</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Quick Date Buttons -->
+                        <div class="quick-dates">
+                            <button type="button" class="quick-date-btn" data-days="7">Last 7 Days</button>
+                            <button type="button" class="quick-date-btn" data-days="30">Last 30 Days</button>
+                            <button type="button" class="quick-date-btn" data-days="90">Last 90 Days</button>
+                            <button type="button" class="quick-date-btn" data-months="1">Last Month</button>
+                        </div>
+
+                        <div class="custom-dates mt-3" id="customDatesSection">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="date-input-group">
+                                        <label class="form-label">Start Date</label>
+                                        <div class="input-with-icon">
+                                            <input type="date" class="form-control" id="startDate" name="StartDate" value="@DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd")" required>
+                                            <i class='bx bx-calendar'></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="date-input-group">
+                                        <label class="form-label">End Date</label>
+                                        <div class="input-with-icon">
+                                            <input type="date" class="form-control" id="endDate" name="EndDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                                            <i class='bx bx-calendar'></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Properties</label>
+                            <select class="form-select" id="propertiesFilter" name="PropertyFilter">
+                                <option value="all">All Properties</option>
+                                <option value="1">Blue Hills Estate</option>
+                                <option value="2">Birchleigh Apartments</option>
+                                <option value="3">Florida Complex</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Report Detail Level</label>
+                            <select class="form-select" id="detailLevel">
+                                <option value="summary">Summary</option>
+                                <option value="detailed">Detailed</option>
+                                <option value="comprehensive">Comprehensive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Include Sections</label>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeCharts" checked>
+                                    <label class="form-check-label" for="includeCharts">Charts & Graphs</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeTables" checked>
+                                    <label class="form-check-label" for="includeTables">Data Tables</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeComments">
+                                    <label class="form-check-label" for="includeComments">Executive Summary</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="form-label">Report Name</label>
+                        <input type="text" class="form-control" id="reportName" name="ReportName" placeholder="e.g., Monthly Financial Report - September 2023">
+                    </div>
+
+                    <div class="mt-4">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea class="form-control" id="reportDescription" rows="3" placeholder="Brief description of this report..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview & Actions -->
+            <div class="col-md-4">
+                <div class="report-preview-section">
+                    <h4 class="section-title mb-4"><i class='bx bx-show'></i> Report Preview</h4>
+
+                    <!-- Clean Minimal Preview Section -->
+                    <div class="clean-preview">
+                        <div class="preview-header">
+                            <h5 class="preview-title">
+                                <i class='bx bx-show text-primary'></i>
+                                Report Preview
+                            </h5>
+                            <p class="preview-subtitle">Current configuration overview</p>
+                        </div>
+
+                        <div class="preview-grid">
+                            <div class="preview-item">
+                                <div class="preview-icon">
+                                    <i class='bx bx-category'></i>
+                                </div>
+                                <div class="preview-content">
+                                    <span class="preview-label">Report Type</span>
+                                    <span class="preview-value" id="previewType">Not selected</span>
+                                </div>
+                            </div>
+
+                            <div class="preview-item">
+                                <div class="preview-icon">
+                                    <i class='bx bx-file'></i>
+                                </div>
+                                <div class="preview-content">
+                                    <span class="preview-label">Format</span>
+                                    <span class="preview-value" id="previewFormat">PDF</span>
+                                </div>
+                            </div>
+
+                            <div class="preview-item">
+                                <div class="preview-icon">
+                                    <i class='bx bx-calendar'></i>
+                                </div>
+                                <div class="preview-content">
+                                    <span class="preview-label">Period</span>
+                                    <span class="preview-value" id="previewPeriod">Custom range</span>
+                                </div>
+                            </div>
+
+                            <div class="preview-item">
+                                <div class="preview-icon">
+                                    <i class='bx bx-building-house'></i>
+                                </div>
+                                <div class="preview-content">
+                                    <span class="preview-label">Properties</span>
+                                    <span class="preview-value" id="previewProperties">All properties</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="preview-note">
+                            <i class='bx bx-info-circle'></i>
+                            Settings update in real-time as you configure your report
+                        </div>
+                    </div>
+
+                    <div class="action-buttons mt-4">
+                        <button type="submit" class="btn btn-primary w-100 mb-2" id="generateButton">
+                            <i class='bx bx-generate'></i> Generate Report
+                        </button>
+                        
+                    </div>
+
+                    <div class="quick-tips mt-4">
+                        <h6><i class='bx bx-bulb'></i> Quick Tips</h6>
+                        <ul class="tips-list">
+                            <li>Use custom date ranges for specific periods</li>
+                            <li>Save frequently used configurations as templates</li>
+                            <li>Schedule reports for automatic generation</li>
+                            <li>Export in multiple formats for different needs</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function saveAsTemplate() {
+            alert('Save as template functionality would be implemented here.');
+        }
+
+        function scheduleReport() {
+            alert('Schedule report functionality would be implemented here.');
+        }
+
+        // Quick date buttons functionality
+        document.querySelectorAll('.quick-date-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const days = this.getAttribute('data-days');
+                const months = this.getAttribute('data-months');
+                const today = new Date();
+                let startDate = new Date();
+
+                if (days) {
+                    startDate.setDate(today.getDate() - parseInt(days));
+                } else if (months) {
+                    startDate.setMonth(today.getMonth() - parseInt(months));
+                    startDate.setDate(1);
+                }
+
+                document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+                document.getElementById('endDate').value = today.toISOString().split('T')[0];
+                document.getElementById('dateRange').value = 'custom';
+
+                // Update active state
+                document.querySelectorAll('.quick-date-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Show/hide custom dates based on selection
+        document.getElementById('dateRange').addEventListener('change', function() {
+            const customDatesSection = document.getElementById('customDatesSection');
+            if (this.value === 'custom') {
+                customDatesSection.style.display = 'block';
+            } else {
+                customDatesSection.style.display = 'none';
+
+                // Auto-set dates for predefined ranges
+                const today = new Date();
+                let startDate = new Date();
+
+                switch(this.value) {
+                    case 'today':
+                        startDate = today;
+                        break;
+                    case 'yesterday':
+                        startDate.setDate(today.getDate() - 1);
+                        break;
+                    case 'this_week':
+                        startDate.setDate(today.getDate() - today.getDay());
+                        break;
+                    case 'last_week':
+                        startDate.setDate(today.getDate() - today.getDay() - 7);
+                        break;
+                    case 'this_month':
+                        startDate.setDate(1);
+                        break;
+                    case 'last_month':
+                        startDate.setMonth(today.getMonth() - 1);
+                        startDate.setDate(1);
+                        break;
+                    case 'this_quarter':
+                        const quarter = Math.floor(today.getMonth() / 3);
+                        startDate.setMonth(quarter * 3);
+                        startDate.setDate(1);
+                        break;
+                    case 'last_quarter':
+                        const lastQuarter = Math.floor(today.getMonth() / 3) - 1;
+                        startDate.setMonth(lastQuarter * 3);
+                        startDate.setDate(1);
+                        break;
+                    case 'this_year':
+                        startDate.setMonth(0);
+                        startDate.setDate(1);
+                        break;
+                    case 'last_year':
+                        startDate.setFullYear(today.getFullYear() - 1);
+                        startDate.setMonth(0);
+                        startDate.setDate(1);
+                        break;
+                }
+
+                document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+                document.getElementById('endDate').value = today.toISOString().split('T')[0];
+            }
+        });
+
+        // Update preview when form changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('select, input');
+            inputs.forEach(input => {
+                input.addEventListener('change', updatePreview);
+            });
+            updatePreview(); // Initialize preview
+
+            // Initialize date range functionality
+            document.getElementById('dateRange').dispatchEvent(new Event('change'));
+        });
+
+        function updatePreview() {
+            document.getElementById('previewType').textContent =
+                document.getElementById('reportType').value || 'Not selected';
+            document.getElementById('previewFormat').textContent =
+                document.getElementById('reportFormat').value;
+            document.getElementById('previewPeriod').textContent =
+                document.getElementById('dateRange').value;
+            document.getElementById('previewProperties').textContent =
+                document.getElementById('propertiesFilter').value === 'all' ?
+                'All properties' : 'Selected properties';
+        }
+
+        document.getElementById('reportForm').addEventListener('submit', function (event) {
+            const btn = document.getElementById('generateButton');
+            btn.innerHTML = '<i class="bx bx-loader bx-spin"></i> Generating...';
+            btn.disabled = true;
+        });
+    </script>
+
+    <style>
+        .report-form-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .report-preview-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--card-bg);
+        }
+
+        /* Improved Date Range Styles */
+        .date-range-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .date-input-group {
+            position: relative;
+        }
+
+            .date-input-group .form-label {
+                font-weight: 600;
+                margin-bottom: 0.5rem;
+                display: block;
+            }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+            .input-with-icon input[type="date"] {
+                padding-right: 2.5rem;
+            }
+
+            .input-with-icon .bx {
+                position: absolute;
+                right: 1rem;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 1.25rem;
+                color: var(--text-light);
+                pointer-events: none;
+            }
+
+        /* Custom date picker styling */
+        input[type="date"] {
+            padding: 0.75rem;
+            border: 2px solid var(--card-bg);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+            input[type="date"]:focus {
+                border-color: var(--primary);
+                box-shadow: 0 0 0 0.2rem rgba(217, 152, 30, 0.25);
+            }
+
+        /* Quick date buttons */
+        .quick-dates {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .quick-date-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--card-bg);
+            border-radius: 6px;
+            background: white;
+            color: var(--text-dark);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+            .quick-date-btn:hover {
+                border-color: var(--primary);
+                color: var(--primary);
+            }
+
+            .quick-date-btn.active {
+                background: var(--primary);
+                color: white;
+                border-color: var(--primary);
+            }
+
+        /* Clean Preview Styles */
+        .clean-preview {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .preview-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--card-bg);
+        }
+
+        .preview-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin: 0 0 0.25rem 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .preview-subtitle {
+            color: var(--text-light);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        .preview-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .preview-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--background);
+            border-radius: 8px;
+            border: 1px solid var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+            .preview-item:hover {
+                border-color: var(--primary);
+                transform: translateY(-1px);
+            }
+
+        .preview-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+            .preview-icon i {
+                color: white;
+                font-size: 1.25rem;
+            }
+
+        .preview-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .preview-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .preview-value {
+            display: block;
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .preview-note {
+            margin: 1.5rem 0 0 0;
+            padding: 1rem;
+            background: rgba(217, 152, 30, 0.1);
+            border-radius: 6px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 3px solid var(--primary);
+        }
+
+            .preview-note i {
+                color: var(--primary);
+            }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .quick-tips {
+            background: rgba(217, 152, 30, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tips-list {
+            margin: 0;
+            padding-left: 1rem;
+            color: var(--text-light);
+        }
+
+            .tips-list li {
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-check-label {
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive design */
+        @@media (max-width: 768px) {
+            .preview-grid {
+                gap: 0.75rem;
+            }
+
+            .preview-item {
+                padding: 0.75rem;
+                gap: 0.75rem;
+            }
+
+            .preview-icon {
+                width: 2rem;
+                height: 2rem;
+            }
+
+                .preview-icon i {
+                    font-size: 1rem;
+                }
+
+            .report-preview-section {
+                position: static;
+            }
+
+            .quick-dates {
+                flex-direction: column;
+            }
+
+            .quick-date-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+}

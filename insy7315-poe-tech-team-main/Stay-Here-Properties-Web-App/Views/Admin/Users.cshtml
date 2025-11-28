@@ -1,0 +1,134 @@
+﻿@model List<StayHereProperties.Models.User>
+
+@{
+    ViewData["Title"] = "User Management";
+    var usersList = Model;
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-user'></i> User Management</h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back To Dashboard
+            </a>
+            <a asp-controller="Admin" asp-action="AddUser" class="btn-action">
+                <i class='bx bx-plus'></i> Add New User
+            </a>
+        </div>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@ViewBag.TotalUsers</h4>
+                <p>Total Users</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-box text-center">
+                <h4>@ViewBag.TotalAdmins</h4>
+                <p>Admins</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-box text-center">
+                <h4>@ViewBag.TotalPropertyManagers</h4>
+                <p>Property Managers</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-box text-center">
+                <h4>@ViewBag.TotalTenants</h4>
+                <p>Tenants</p>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="stat-box text-center">
+                <h4>@ViewBag.TotalCaretakers</h4>
+                <p>Caretakers</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in usersList)
+                {
+                    <tr>
+                        <td>@user.Name</td>
+                        <td>@user.Email</td>
+                        <td>@user.Role</td>
+                        <td>
+                            <span class="status-label @(user.Status ? "approved" : "pending")">
+                                @(user.Status ? "Active" : "Inactive")
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-controller="Admin" asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-outline-info"><i class='bx bx-edit'></i></a>
+                                <form asp-controller="Admin" asp-action="DeleteUser" asp-route-id="@user.Id" method="post" style="display:inline">
+                                    <button class="btn btn-outline-danger"><i class='bx bx-user-x'></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function filterUsers(type, value) {
+            console.log(`Filtering ${type}: ${value}`);
+        }
+        function applyUserFilters() {
+            alert('Filters applied (demo only)');
+        }
+    </script>
+
+    <style>
+        .filter-section {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .status-label.approved {
+            color: #fff;
+            background-color: #28a745;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .status-label.pending {
+            color: #fff;
+            background-color: #ffc107;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .stat-box {
+            background: var(--background);
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+    </style>
+}

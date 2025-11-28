@@ -1,0 +1,290 @@
+﻿@model LeaseRenewViewModel
+@using System.Collections.Generic
+
+@{
+    ViewData["Title"] = "Renew Lease Agreement";
+    var leaseTypes = new Dictionary<string, string>
+    {
+        { "fixed", "Fixed Term (12 months)" },
+        { "monthly", "Month-to-Month" },
+        { "6months", "6 Months" },
+        { "24months", "24 Months" }
+    };
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-reset'></i> Renew Lease Agreement</h2>
+        <a asp-controller="Leases" asp-action="Details" asp-route-id="@Model.Id" class="btn-action">
+            <i class='bx bx-arrow-back'></i> Back to Lease
+        </a>
+    </div>
+
+    <div class="alert alert-info mb-4">
+        <div class="d-flex align-items-center">
+            <i class='bx bx-info-circle me-2' style="font-size: 1.5rem;"></i>
+            <div>
+                <h5 class="mb-1">Renewing Lease #@Model.Id</h5>
+                <p class="mb-0">Current lease ends on @Model.CurrentEndDate.ToString("dd MMM yyyy")</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="renewal-form-section">
+                <h4 class="section-title mb-4"><i class='bx bx-edit'></i> Renewal Details</h4>
+                <form asp-action="Renew" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="TenantName" />
+                    <input type="hidden" asp-for="PropertyName" />
+                    <input type="hidden" asp-for="UnitNumber" />
+                    <input type="hidden" asp-for="CurrentStartDate" />
+                    <input type="hidden" asp-for="CurrentEndDate" />
+                    <input type="hidden" asp-for="CurrentRent" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Tenant Name</label>
+                            <input type="text" class="form-control" value="@Model.TenantName" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Property & Unit</label>
+                            <input type="text" class="form-control" value="@($"{Model.PropertyName} - {Model.UnitNumber}")" readonly />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6">
+                            <label asp-for="NewStartDate" class="form-label"></label>
+                            <input asp-for="NewStartDate" class="form-control" type="date" />
+                            <span asp-validation-for="NewStartDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="NewEndDate" class="form-label"></label>
+                            <input asp-for="NewEndDate" class="form-control" type="date" />
+                            <span asp-validation-for="NewEndDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-3">
+                        <div class="col-md-6">
+                            <label asp-for="MonthlyRent" class="form-label"></label>
+                            <input asp-for="MonthlyRent" class="form-control" min="0" step="0.01" />
+                            <span asp-validation-for="MonthlyRent" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LeaseType" class="form-label"></label>
+                            <select asp-for="LeaseType" class="form-select">
+                                @foreach (var option in leaseTypes)
+                                {
+                                    <option value="@option.Key" selected="@(option.Key == Model.LeaseType)">@option.Value</option>
+                                }
+                            </select>
+                            <span asp-validation-for="LeaseType" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <label asp-for="RenewalNotes" class="form-label"></label>
+                        <textarea asp-for="RenewalNotes" class="form-control" rows="3" placeholder="Add any special terms or notes for this renewal..."></textarea>
+                        <span asp-validation-for="RenewalNotes" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input asp-for="EmailAgreement" class="form-check-input" />
+                        <label asp-for="EmailAgreement" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-success flex-grow-1">
+                            <i class='bx bx-check'></i> Confirm Renewal
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
+                            <i class='bx bx-x-circle'></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="renewal-summary-section">
+                <h4 class="section-title mb-4"><i class='bx bx-show'></i> Renewal Summary</h4>
+
+                <div class="summary-card">
+                    <div class="summary-header">
+                        <i class='bx bx-reset'></i>
+                        <h6>Lease Renewal</h6>
+                    </div>
+                    <div class="summary-content">
+                        <div class="summary-item">
+                            <span class="summary-label">Current Rent</span>
+                            <span class="summary-value">R @Model.CurrentRent.ToString("N0")</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Current Term</span>
+                            <span class="summary-value">@Model.CurrentStartDate.ToString("dd MMM yyyy") - @Model.CurrentEndDate.ToString("dd MMM yyyy")</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">New Term</span>
+                            <span class="summary-value" data-summary="term"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">New Rent</span>
+                            <span class="summary-value text-success fw-bold" data-summary="rent"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Rent Change</span>
+                            <span class="summary-value text-info" data-summary="increase"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Value</span>
+                            <span class="summary-value text-success fw-bold" data-summary="total"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-tips mt-4">
+                    <h6><i class='bx bx-bulb'></i> Renewal Tips</h6>
+                    <ul class="tips-list">
+                        <li>Review market rates before increasing rent</li>
+                        <li>Consider tenant payment history</li>
+                        <li>Check for any maintenance issues</li>
+                        <li>Send renewal notice 60-90 days in advance</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const summaryFields = {
+            term: document.querySelector('[data-summary="term"]'),
+            rent: document.querySelector('[data-summary="rent"]'),
+            increase: document.querySelector('[data-summary="increase"]'),
+            total: document.querySelector('[data-summary="total"]')
+        };
+
+        const currentRent = @Model.CurrentRent;
+
+        document.addEventListener('input', updateSummary);
+        document.addEventListener('DOMContentLoaded', updateSummary);
+
+        function updateSummary() {
+            const rent = parseFloat(document.getElementById('MonthlyRent').value) || currentRent;
+            const start = document.getElementById('NewStartDate').value;
+            const end = document.getElementById('NewEndDate').value;
+            const increase = ((rent - currentRent) / currentRent) * 100;
+
+            summaryFields.rent.textContent = `R ${rent.toLocaleString()}`;
+            summaryFields.increase.textContent = increase === 0 ? 'No change' : `${increase > 0 ? '+' : ''}${increase.toFixed(1)}%`;
+
+            if (start && end) {
+                const months = monthDiff(new Date(start), new Date(end));
+                summaryFields.term.textContent = `${start} → ${end} (${months} months)`;
+                summaryFields.total.textContent = `R ${(rent * months).toLocaleString()}`;
+            } else {
+                summaryFields.term.textContent = 'Select new start/end dates';
+                summaryFields.total.textContent = 'R 0';
+            }
+        }
+
+        function monthDiff(d1, d2) {
+            const months = (d2.getFullYear() - d1.getFullYear()) * 12;
+            return Math.max(1, months - d1.getMonth() + d2.getMonth());
+        }
+    </script>
+
+    <style>
+        .renewal-form-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .renewal-summary-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--card-bg);
+            overflow: hidden;
+        }
+
+        .summary-header {
+            background: var(--success);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-content {
+            padding: 1.5rem;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--card-bg);
+        }
+
+            .summary-item:last-child {
+                border-bottom: none;
+            }
+
+        .summary-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .summary-value {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .quick-tips {
+            background: rgba(217, 152, 30, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tips-list {
+            margin: 0;
+            padding-left: 1rem;
+            color: var(--text-light);
+        }
+
+            .tips-list li {
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+            }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--card-bg);
+        }
+    </style>
+}

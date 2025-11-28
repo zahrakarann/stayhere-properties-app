@@ -1,0 +1,37 @@
+﻿@if (TempData["AlertMessage"] != null)
+{
+    var alertType = TempData["AlertType"]?.ToString() ?? "info";
+    var alertClass = alertType switch
+    {
+        "success" => "alert-success",
+        "danger" => "alert-danger",
+        "warning" => "alert-warning",
+        "info" => "alert-info",
+        _ => "alert-info"
+    };
+
+    var iconClass = alertType switch
+    {
+        "success" => "bx-check-circle",
+        "danger" => "bx-error-circle",
+        "warning" => "bx-error",
+        "info" => "bx-info-circle",
+        _ => "bx-info-circle"
+    };
+
+    <div class="alert @alertClass alert-dismissible fade show position-fixed top-0 end-0 m-3" role="alert" style="z-index: 9999; max-width: 400px;">
+        <i class='bx @iconClass me-2'></i>
+        @TempData["AlertMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <script>
+        setTimeout(function() {
+            var alert = document.querySelector('.alert');
+            if (alert) {
+                var bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    </script>
+}

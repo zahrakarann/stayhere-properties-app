@@ -1,0 +1,378 @@
+﻿@model StayHereProperties.Models.MaintenanceDashboardViewModel
+
+@{
+    ViewData["Title"] = "Maintenance Requests";
+}
+
+<div class="pm-claim-review-wrapper">
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-wrench'></i> Maintenance Requests</h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back To Dashboard
+            </a>
+            <a asp-controller="Maintenance" asp-action="Create" class="btn-action">
+                <i class='bx bx-plus'></i> Report New Issue
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    @if (TempData["AlertMessage"] != null)
+    {
+        <div class="alert alert-@(TempData["AlertType"] ?? "info") alert-dismissible fade show" role="alert">
+            <i class='bx @(TempData["AlertType"] == "success" ? "bx-check-circle" : TempData["AlertType"] == "danger" ? "bx-error-circle" : "bx-info-circle")'></i>
+            @TempData["AlertMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <div class="stat-icon">
+                    <i class='bx bx-folder-open'></i>
+                </div>
+                <h4>@(Model?.TotalRequests ?? 0)</h4>
+                <p>Total Requests</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <div class="stat-icon active">
+                    <i class='bx bx-loader-circle'></i>
+                </div>
+                <h4>@(Model?.ActiveRequests ?? 0)</h4>
+                <p>Active Requests</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <div class="stat-icon resolved">
+                    <i class='bx bx-check-circle'></i>
+                </div>
+                <h4>@(Model?.ResolvedRequests ?? 0)</h4>
+                <p>Resolved</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <div class="stat-icon priority">
+                    <i class='bx bx-error-circle'></i>
+                </div>
+                <h4>@(Model?.HighPriorityRequests ?? 0)</h4>
+                <p>High Priority</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section mb-4">
+        <h4 class="mb-4"><i class='bx bx-filter'></i> Filter Requests</h4>
+
+        <form method="get" asp-action="Index" id="filterForm">
+            <div class="row g-4 mb-4">
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" selected="@(Context.Request.Query["status"] == "Pending" ? "selected" : null)">Pending</option>
+                        <option value="In Progress" selected="@(Context.Request.Query["status"] == "In Progress" ? "selected" : null)">In Progress</option>
+                        <option value="Resolved" selected="@(Context.Request.Query["status"] == "Resolved" ? "selected" : null)">Resolved</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Property</label>
+                    <select name="propertyId" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="">All Properties</option>
+                        @if (ViewBag.Properties != null)
+                        {
+                            @foreach (var item in (IEnumerable<SelectListItem>)ViewBag.Properties)
+                            {
+                                <option value="@item.Value" selected="@(Context.Request.Query["propertyId"] == item.Value ? "selected" : null)">@item.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Urgency</label>
+                    <select name="urgency" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="">All Urgencies</option>
+                        <option value="Low" selected="@(Context.Request.Query["urgency"] == "Low" ? "selected" : null)">Low</option>
+                        <option value="Medium" selected="@(Context.Request.Query["urgency"] == "Medium" ? "selected" : null)">Medium</option>
+                        <option value="High" selected="@(Context.Request.Query["urgency"] == "High" ? "selected" : null)">High</option>
+                        <option value="Emergency" selected="@(Context.Request.Query["urgency"] == "Emergency" ? "selected" : null)">Emergency</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Category</label>
+                    <select name="category" class="form-select" onchange="document.getElementById('filterForm').submit()">
+                        <option value="">All Categories</option>
+                        <option value="Plumbing" selected="@(Context.Request.Query["category"] == "Plumbing" ? "selected" : null)">Plumbing</option>
+                        <option value="Electrical" selected="@(Context.Request.Query["category"] == "Electrical" ? "selected" : null)">Electrical</option>
+                        <option value="Structural" selected="@(Context.Request.Query["category"] == "Structural" ? "selected" : null)">Structural</option>
+                        <option value="Appliance" selected="@(Context.Request.Query["category"] == "Appliance" ? "selected" : null)">Appliance</option>
+                        <option value="HVAC" selected="@(Context.Request.Query["category"] == "HVAC" ? "selected" : null)">HVAC</option>
+                        <option value="Pest Control" selected="@(Context.Request.Query["category"] == "Pest Control" ? "selected" : null)">Pest Control</option>
+                        <option value="Other" selected="@(Context.Request.Query["category"] == "Other" ? "selected" : null)">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-top">
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                    <i class='bx bx-x'></i> Clear Filters
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tickets Table -->
+    @if (Model?.Tickets != null && Model.Tickets.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Issue</th>
+                        <th>Property / Unit</th>
+                        <th>Category</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Tenant</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Tickets)
+                    {
+                        <tr>
+                            <td>
+                                <div class="fw-bold">@item.ReportedDate.ToString("dd MMM")</div>
+                                <small class="text-muted">@item.ReportedDate.ToString("yyyy")</small>
+                            </td>
+                            <td>
+                                <div class="fw-bold">@item.Title</div>
+                                <small class="text-muted">@(item.Description.Length > 50 ? item.Description.Substring(0, 50) + "..." : item.Description)</small>
+                            </td>
+                            <td>
+                                <div>@item.PropertyName</div>
+                                <small class="text-muted"><i class='bx bx-home'></i> @item.UnitNumber</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">@item.Category</span>
+                            </td>
+                            <td>
+                                @if (item.Urgency == "Emergency")
+                                {
+                                    <span class="badge bg-danger"><i class='bx bx-alarm'></i> Emergency</span>
+                                }
+                                else if (item.Urgency == "High")
+                                {
+                                    <span class="badge bg-danger">High</span>
+                                }
+                                else if (item.Urgency == "Medium")
+                                {
+                                    <span class="badge bg-warning text-dark">Medium</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info">Low</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.Status == "Resolved")
+                                {
+                                    <span class="badge bg-success"><i class='bx bx-check'></i> Resolved</span>
+                                }
+                                else if (item.Status == "In Progress")
+                                {
+                                    <span class="badge bg-primary"><i class='bx bx-loader-circle'></i> In Progress</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary"><i class='bx bx-time'></i> Pending</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@item.TenantName</div>
+                                <small class="text-muted">@item.ContactNumber</small>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary" title="View Details">
+                                        <i class='bx bx-show'></i>
+                                    </a>
+                                    @if (item.Status != "Resolved")
+                                    {
+                                        <button type="button" class="btn btn-success" onclick="quickUpdateStatus('@item.Id', 'Resolved')" title="Mark as Resolved">
+                                            <i class='bx bx-check'></i>
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <div class="text-muted">
+                <i class='bx bx-folder-open' style="font-size: 4rem;"></i>
+                <h4 class="mt-3">No maintenance requests found</h4>
+                <p class="mb-3">No tickets match your current filters or there are no requests yet.</p>
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class='bx bx-plus'></i> Report New Issue
+                </a>
+            </div>
+        </div>
+    }
+
+    <!-- Quick Actions -->
+    <div class="mt-4">
+        <h4><i class='bx bx-zap'></i> Quick Actions</h4>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="MyTasks" class="btn-action btn-sm">
+                <i class='bx bx-task'></i> My Tasks
+            </a>
+            <a asp-controller="Properties" asp-action="Index" class="btn-action btn-sm">
+                <i class='bx bx-building-house'></i> Manage Properties
+            </a>
+            <a href="#" class="btn-action btn-sm">
+                <i class='bx bx-line-chart'></i> View Reports
+            </a>
+            <a href="#" class="btn-action btn-sm">
+                <i class='bx bx-download'></i> Export Data
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function quickUpdateStatus(ticketId, newStatus) {
+            if (confirm(`Mark this ticket as ${newStatus}?`)) {
+                const btn = event.target.closest('button');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="bx bx-loader bx-spin"></i>';
+                btn.disabled = true;
+
+                $.post('@Url.Action("UpdateStatus", "Maintenance")',
+                    { id: ticketId, status: newStatus })
+                    .done(function(response) {
+                        if (response.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error updating status: ' + (response.message || 'Unknown error'));
+                            btn.innerHTML = originalHtml;
+                            btn.disabled = false;
+                        }
+                    })
+                    .fail(function(xhr) {
+                        alert('Error updating status. Please try again.');
+                        btn.innerHTML = originalHtml;
+                        btn.disabled = false;
+                    });
+            }
+        }
+    </script>
+}
+
+<style>
+    .filter-section {
+        background: var(--background);
+        padding: 2rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .stat-box {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        transition: all 0.3s ease;
+    }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .stat-box h4 {
+            color: var(--primary);
+            font-weight: bold;
+            margin: 0.5rem 0;
+        }
+
+        .stat-box p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+    .stat-icon {
+        font-size: 2rem;
+        color: var(--primary);
+        opacity: 0.7;
+    }
+
+        .stat-icon.active {
+            color: #0d6efd;
+        }
+
+        .stat-icon.resolved {
+            color: #198754;
+        }
+
+        .stat-icon.priority {
+            color: #dc3545;
+        }
+
+    .form-select, .form-control {
+        border: 2px solid var(--card-bg);
+        border-radius: 8px;
+    }
+
+        .form-select:focus, .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(217, 152, 30, 0.25);
+        }
+
+    .badge {
+        font-weight: 500;
+        padding: 0.5em 0.8em;
+        font-size: 0.85rem;
+    }
+
+    .table {
+        background: var(--background);
+    }
+
+        .table thead {
+            background: var(--primary);
+            color: white;
+        }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(217, 152, 30, 0.1);
+    }
+
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .alert {
+        border-radius: 8px;
+        border: none;
+    }
+</style>

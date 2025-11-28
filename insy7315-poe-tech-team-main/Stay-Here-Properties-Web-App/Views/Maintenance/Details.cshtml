@@ -1,0 +1,297 @@
+﻿@model StayHereProperties.Models.MaintenanceTicket
+@{
+    ViewData["Title"] = "Ticket Details";
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Ticket #@Model.Id.Substring(0, 8)...</h2>
+            <p class="text-muted mb-0">Reported on @Model.ReportedDate.ToString("F")</p>
+        </div>
+        <a asp-action="Index" class="btn-action"><i class='bx bx-arrow-back'></i> Back</a>
+    </div>
+
+    <div class="status-banner @(Model.Status == "Resolved" ? "status-resolved" : "status-pending") mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h4>Status: @Model.Status</h4>
+            <span class="status-badge">@Model.Status</span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="detail-section">
+                <h4 class="section-title">Ticket Information</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Property:</strong> @Model.PropertyName</p>
+                        <p><strong>Unit:</strong> @Model.UnitNumber</p>
+                        <p><strong>Category:</strong> @Model.Category</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Tenant:</strong> @Model.TenantName</p>
+                        <p><strong>Contact:</strong> @Model.ContactNumber</p>
+                        <p><strong>Emergency Access:</strong> @(Model.EmergencyAccess ? "Yes" : "No")</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title">Description</h4>
+                <div class="issue-content">
+                    <h5>@Model.Title</h5>
+                    <p>@Model.Description</p>
+                </div>
+            </div>
+
+            @if (Model.PhotoUrls != null && Model.PhotoUrls.Any())
+            {
+                <div class="detail-section">
+                    <h4 class="section-title">Photos</h4>
+                    <div class="d-flex gap-2">
+                        @foreach (var url in Model.PhotoUrls)
+                        {
+                            <a href="@url" target="_blank">
+                                <img src="@url" style="height: 100px; border-radius: 8px; border: 1px solid #ddd;" />
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="action-section">
+                <h4 class="section-title">Update Status</h4>
+                <button class="btn btn-warning w-100 mb-2" onclick="updateStatus('@Model.Id', 'In Progress')">Mark In Progress</button>
+                <button class="btn btn-success w-100" onclick="updateStatus('@Model.Id', 'Resolved')">Mark Resolved</button>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title">History</h4>
+                <div class="timeline">
+                    @foreach (var item in Model.History.OrderByDescending(h => h.Timestamp))
+                    {
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>@item.Action</h6>
+                                <p class="text-muted small">@item.Timestamp.ToString("g")</p>
+                                <small>@item.Description (by @item.PerformedBy)</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateStatus(id, status) {
+            if(confirm('Update status to ' + status + '?')) {
+                $.post('/Maintenance/UpdateStatus', { id: id, status: status }, function() {
+                    location.reload();
+                });
+            }
+        }
+    </script>
+}
+
+<style>
+    .detail-section {
+        background: var(--background);
+        padding: 2rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        margin-bottom: 1.5rem;
+    }
+
+    .action-section {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--card-bg);
+    }
+
+    .detail-item {
+        margin-bottom: 1.5rem;
+    }
+
+        .detail-item label {
+            font-weight: 600;
+            color: var(--text-dark);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-item p {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--text-dark);
+        }
+
+    .status-banner {
+        padding: 1.5rem;
+        border-radius: 10px;
+        color: white;
+    }
+
+    .status-resolved {
+        background: linear-gradient(135deg, #28a745, #20c997);
+    }
+
+    .status-inprogress {
+        background: linear-gradient(135deg, #ffc107, #fd7e14);
+    }
+
+    .status-pending {
+        background: linear-gradient(135deg, #17a2b8, #6f42c1);
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.2);
+        font-weight: 600;
+    }
+
+    .urgency-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .urgency-high {
+        background: #dc3545;
+    }
+
+    .urgency-medium {
+        background: #ffc107;
+        color: #000;
+    }
+
+    .urgency-low {
+        background: #17a2b8;
+    }
+
+    .issue-content {
+        background: rgba(217, 152, 30, 0.1);
+        padding: 1.5rem;
+        border-radius: 8px;
+        border-left: 4px solid var(--primary);
+    }
+
+        .issue-content h5 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+    .photo-placeholder {
+        background: var(--background);
+        border: 2px dashed var(--card-bg);
+        border-radius: 8px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+    }
+
+        .photo-placeholder:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .photo-placeholder i {
+            font-size: 2.5rem;
+            color: var(--card-bg);
+            margin-bottom: 0.5rem;
+        }
+
+        .photo-placeholder p {
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline-item {
+        position: relative;
+        padding-bottom: 1.5rem;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -2rem;
+        top: 0.25rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 3px solid white;
+    }
+
+    .timeline-content {
+        padding-left: 1rem;
+    }
+
+    .timeline-item:not(:last-child):after {
+        content: '';
+        position: absolute;
+        left: -1.5rem;
+        top: 1.25rem;
+        bottom: 0;
+        width: 2px;
+        background: var(--card-bg);
+    }
+
+    .quick-info {
+        background: rgba(217, 152, 30, 0.05);
+        padding: 1rem;
+        border-radius: 8px;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--card-bg);
+    }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item i {
+            font-size: 1.25rem;
+            margin-right: 1rem;
+            color: var(--primary);
+            width: 1.5rem;
+        }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+        .action-buttons .btn {
+            text-align: left;
+        }
+</style>
+}

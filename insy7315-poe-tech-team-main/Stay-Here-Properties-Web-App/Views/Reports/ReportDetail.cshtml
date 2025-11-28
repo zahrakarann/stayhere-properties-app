@@ -1,0 +1,324 @@
+﻿@model StayHereProperties.Models.Report
+@{
+    ViewData["Title"] = ViewBag.ReportTitle ?? Model?.Title ?? "Report Details";
+    var report = Model ?? ViewBag.Report as StayHereProperties.Models.Report;
+    var createdDate = report != null ? report.CreatedAt.ToDateTime() : DateTime.UtcNow;
+    var startDate = report?.Dates?.ContainsKey("start") == true ? report.Dates["start"].ToDateTime() : (DateTime?)null;
+    var endDate = report?.Dates?.ContainsKey("end") == true ? report.Dates["end"].ToDateTime() : (DateTime?)null;
+    var period = startDate.HasValue && endDate.HasValue
+        ? $"{startDate.Value:MMM yyyy} - {endDate.Value:MMM yyyy}"
+        : createdDate.ToString("MMM yyyy");
+    var sizeInMB = report?.Size > 0 ? $"{report.Size / 1024 / 1024:F1} MB" : "N/A";
+}
+
+<div class="pm-claim-review-wrapper">
+    <!-- Report Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class='bx bx-line-chart'></i> @(ViewBag.ReportTitle ?? report?.Title ?? "Report Details")</h2>
+            <p class="text-muted mb-0">Generated on @createdDate.ToString("dd MMM yyyy")</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Reports" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> All Reports
+            </a>
+            <button class="btn-action" onclick="window.print()">
+                <i class='bx bx-printer'></i> Print
+            </button>
+        </div>
+    </div>
+
+    <!-- Report Summary -->
+    <div class="report-summary">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="summary-item">
+                    <i class='bx bx-calendar'></i>
+                    <div>
+                        <h4>@period</h4>
+                        <p>Reporting Period</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="summary-item">
+                    <i class='bx bx-category'></i>
+                    <div>
+                        <h4>@(report?.Type ?? "N/A")</h4>
+                        <p>Report Type</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="summary-item">
+                    <i class='bx bx-file-blank'></i>
+                    <div>
+                        <h4>@(report?.Format ?? "N/A")</h4>
+                        <p>Format</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="summary-item">
+                    <i class='bx bx-file'></i>
+                    <div>
+                        <h4>@sizeInMB</h4>
+                        <p>Report Size</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Content -->
+    <div class="report-content mt-4">
+        <!-- Charts Placeholder -->
+        <div class="chart-section mb-4">
+            <h4 class="section-title"><i class='bx bx-bar-chart'></i> Key Metrics</h4>
+            <div class="chart-placeholder">
+                <i class='bx bx-bar-chart-alt' style="font-size: 4rem; color: var(--card-bg);"></i>
+                <p>Revenue and performance charts would be displayed here</p>
+                <small class="text-muted">Interactive charts showing trends and comparisons</small>
+            </div>
+        </div>
+
+        <!-- Data Tables -->
+        <div class="table-section mb-4">
+            <h4 class="section-title"><i class='bx bx-table'></i> Detailed Data</h4>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Current</th>
+                            <th>Previous</th>
+                            <th>Change</th>
+                            <th>Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total Revenue</td>
+                            <td>R 45,000</td>
+                            <td>R 42,500</td>
+                            <td><span class="text-success">+5.9%</span></td>
+                            <td><i class='bx bx-trending-up text-success'></i></td>
+                        </tr>
+                        <tr>
+                            <td>Occupancy Rate</td>
+                            <td>92%</td>
+                            <td>88%</td>
+                            <td><span class="text-success">+4.5%</span></td>
+                            <td><i class='bx bx-trending-up text-success'></i></td>
+                        </tr>
+                        <tr>
+                            <td>Maintenance Costs</td>
+                            <td>R 3,200</td>
+                            <td>R 2,800</td>
+                            <td><span class="text-danger">+14.3%</span></td>
+                            <td><i class='bx bx-trending-down text-danger'></i></td>
+                        </tr>
+                        <tr>
+                            <td>New Leases</td>
+                            <td>2</td>
+                            <td>3</td>
+                            <td><span class="text-danger">-33.3%</span></td>
+                            <td><i class='bx bx-trending-down text-danger'></i></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Insights -->
+        <div class="insights-section">
+            <h4 class="section-title"><i class='bx bx-brain'></i> Key Insights</h4>
+            <div class="insights-grid">
+                <div class="insight-item positive">
+                    <i class='bx bx-up-arrow-alt'></i>
+                    <div>
+                        <h5>Revenue Growth</h5>
+                        <p>5.9% increase in monthly revenue compared to last month</p>
+                    </div>
+                </div>
+                <div class="insight-item positive">
+                    <i class='bx bx-user-check'></i>
+                    <div>
+                        <h5>High Occupancy</h5>
+                        <p>92% occupancy rate indicates strong demand</p>
+                    </div>
+                </div>
+                <div class="insight-item warning">
+                    <i class='bx bx-error'></i>
+                    <div>
+                        <h5>Maintenance Costs</h5>
+                        <p>14.3% increase in maintenance costs needs attention</p>
+                    </div>
+                </div>
+                <div class="insight-item negative">
+                    <i class='bx bx-down-arrow-alt'></i>
+                    <div>
+                        <h5>New Leases</h5>
+                        <p>33.3% decrease in new leases signed this month</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Actions -->
+    <div class="report-actions mt-4">
+        <h4 class="section-title">Report Actions</h4>
+        <div class="action-buttons">
+            <button class="btn-action" onclick="alert('Download report functionality')">
+                <i class='bx bx-download'></i> Download Report
+            </button>
+            <button class="btn-action" onclick="alert('Share report functionality')">
+                <i class='bx bx-share-alt'></i> Share Report
+            </button>
+            <button class="btn-action" onclick="alert('Export data functionality')">
+                <i class='bx bx-export'></i> Export Data
+            </button>
+            <button class="btn-action" onclick="alert('Schedule update functionality')">
+                <i class='bx bx-time'></i> Schedule Update
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .report-summary {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .summary-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+        .summary-item i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .summary-item h4 {
+            margin: 0;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .summary-item p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+    .chart-section, .table-section, .insights-section {
+        background: var(--background);
+        padding: 2rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        margin-bottom: 1.5rem;
+    }
+
+    .chart-placeholder {
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 8px;
+        border: 2px dashed var(--card-bg);
+    }
+
+        .chart-placeholder i {
+            margin-bottom: 1rem;
+        }
+
+        .chart-placeholder p {
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+
+    .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .insight-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid;
+    }
+
+        .insight-item.positive {
+            border-left-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+        }
+
+        .insight-item.warning {
+            border-left-color: #ffc107;
+            background: rgba(255, 193, 7, 0.1);
+        }
+
+        .insight-item.negative {
+            border-left-color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .insight-item i {
+            font-size: 1.5rem;
+            margin-top: 0.25rem;
+        }
+
+        .insight-item.positive i {
+            color: #28a745;
+        }
+
+        .insight-item.warning i {
+            color: #ffc107;
+        }
+
+        .insight-item.negative i {
+            color: #dc3545;
+        }
+
+        .insight-item h5 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .insight-item p {
+            margin: 0;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+    .report-actions {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .section-title {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--card-bg);
+    }
+</style>

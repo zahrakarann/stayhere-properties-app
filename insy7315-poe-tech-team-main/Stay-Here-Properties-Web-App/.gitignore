@@ -1,0 +1,90 @@
+## Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+*.log
+*.tlog
+
+## User-specific files
+*.suo
+*.user
+*.userosscache
+*.userprefs
+*.sln.docstates
+serviceAccountKey.json
+
+## Visual Studio
+.vs/
+.vscode/
+
+## Build artifacts
+*.exe
+*.dll
+*.pdb
+*.mdb
+*.bat
+
+## Publish outputs
+/wwwroot/dist/
+/wwwroot/lib/
+/wwwroot/build/
+/publish/
+/out/
+/App_Data/
+
+## Entity Framework
+[Mm]igrations/obj/
+*.bak
+*.mdf
+*.ldf
+
+## Config files (optional to ignore)
+appsettings.Development.json
+appsettings.Local.json
+*.PublishSettings
+*.pubxml
+*.pubxml.user
+
+## Test results
+TestResult*/
+*.coverage
+*.coveragexml
+
+## Logs and dumps
+*.pidb
+*.svclog
+*.scc
+*.tmp
+*.temp
+*.cache
+*.db
+*.db-shm
+*.db-wal
+
+## JetBrains Rider / ReSharper
+.idea/
+*.sln.iml
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+## OS-specific
+.DS_Store
+Thumbs.db
+desktop.ini
+
+## ASP.NET Core
+project.lock.json
+project.fragment.lock.json
+*.deps.json
+*.runtimeconfig.json
+
+## Environment / secrets
+.env
+.env.*
+secrets.json
+
+## NuGet
+*.nupkg
+.nuget/
+packages/

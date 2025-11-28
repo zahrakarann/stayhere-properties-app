@@ -1,0 +1,614 @@
+﻿@model IEnumerable<StayHereProperties.Models.MaintenanceTicket>
+
+@{
+    ViewData["Title"] = "My Maintenance Tasks";
+
+    // Calculate Stats In-Memory for the view
+    var totalTasks = Model?.Count() ?? 0;
+    var pendingTasks = Model?.Count(t => t.Status == "Pending") ?? 0;
+    var inProgress = Model?.Count(t => t.Status == "In Progress") ?? 0;
+    var completed = Model?.Count(t => t.Status == "Resolved") ?? 0;
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-task'></i> My Maintenance Tasks</h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="Maintenance" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back to List
+            </a>
+            <button class="btn-action" onclick="window.location.reload()">
+                <i class='bx bx-sync'></i> Sync Tasks
+            </button>
+        </div>
+    </div>
+
+    <!-- Alert Messages -->
+    @if (TempData["AlertMessage"] != null)
+    {
+        <div class="alert alert-@(TempData["AlertType"] ?? "info") alert-dismissible fade show" role="alert">
+            <i class='bx @(TempData["AlertType"]?.ToString() == "success" ? "bx-check-circle" : TempData["AlertType"]?.ToString() == "danger" ? "bx-error-circle" : "bx-info-circle")'></i>
+            @TempData["AlertMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@totalTasks</h4>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@pendingTasks</h4>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@inProgress</h4>
+                <p>In Progress</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@completed</h4>
+                <p>Completed</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section mb-4">
+        <h5 class="mb-3"><i class='bx bx-filter'></i> Filter My Tasks</h5>
+        <form method="get" asp-action="MyTasks" id="taskFilterForm">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-select" onchange="document.getElementById('taskFilterForm').submit()">
+                        <option value="">All Statuses</option>
+                        <option value="Pending" selected="@(Context.Request.Query["status"].ToString() == "Pending" ? "selected" : null)">Pending</option>
+                        <option value="In Progress" selected="@(Context.Request.Query["status"].ToString() == "In Progress" ? "selected" : null)">In Progress</option>
+                        <option value="Resolved" selected="@(Context.Request.Query["status"].ToString() == "Resolved" ? "selected" : null)">Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="urgency" class="form-select" onchange="document.getElementById('taskFilterForm').submit()">
+                        <option value="">All Priorities</option>
+                        <option value="High" selected="@(Context.Request.Query["urgency"].ToString() == "High" ? "selected" : null)">High Priority</option>
+                        <option value="Medium" selected="@(Context.Request.Query["urgency"].ToString() == "Medium" ? "selected" : null)">Medium Priority</option>
+                        <option value="Low" selected="@(Context.Request.Query["urgency"].ToString() == "Low" ? "selected" : null)">Low Priority</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <a asp-action="MyTasks" class="btn btn-outline-secondary w-100">Clear Filters</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="tasks-container">
+        @if (Model != null && Model.Any())
+        {
+            @foreach (var task in Model)
+            {
+                <div class="task-item">
+                    <div class="task-header">
+                        <div class="task-badges">
+                            <span class="badge @(task.Urgency == "High" || task.Urgency == "Emergency" ? "bg-danger" : task.Urgency == "Medium" ? "bg-warning text-dark" : "bg-info")">
+                                @task.Urgency
+                            </span>
+
+                            <span class="badge @(task.Status == "Resolved" ? "bg-success" : task.Status == "In Progress" ? "bg-primary" : "bg-secondary")">
+                                @task.Status
+                            </span>
+                        </div>
+
+                        <div class="task-actions">
+                            @if (task.Status == "Pending")
+                            {
+                                <button class="btn btn-warning btn-sm" onclick="updateTaskStatus('@task.Id', 'In Progress')">
+                                    <i class='bx bx-loader'></i> Start
+                                </button>
+                            }
+                            else if (task.Status == "In Progress")
+                            {
+                                <button class="btn btn-success btn-sm" onclick="updateTaskStatus('@task.Id', 'Resolved')">
+                                    <i class='bx bx-check'></i> Complete
+                                </button>
+                            }
+
+                            <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-primary btn-sm">
+                                <i class='bx bx-show'></i> View
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="task-content">
+                        <h5 class="task-title">@task.Title</h5>
+                        <p class="task-description">@task.Description</p>
+                        <div class="task-meta">
+                            <span><i class='bx bx-building-house'></i> @task.PropertyName - @task.UnitNumber</span>
+                            <span><i class='bx bx-time'></i> Reported: @task.ReportedDate.ToString("dd MMM")</span>
+                            <span><i class='bx bx-user'></i> @task.TenantName</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class='bx bx-task-x fs-1'></i>
+                <p class="mt-2">No tasks found. All tickets are shown in demo mode.</p>
+                <a asp-action="Index" class="btn btn-primary mt-2">
+                    <i class='bx bx-list-ul'></i> View All Tickets
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function updateTaskStatus(taskId, status) {
+            // Visual confirmation
+            if (confirm(`Update task status to '${status}'?`)) {
+
+                // Find the button that was clicked and show loading spinner
+                const btn = event.target.closest('button');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="bx bx-loader bx-spin"></i>';
+                btn.disabled = true;
+
+                // Call the Server
+                $.post('@Url.Action("UpdateStatus", "Maintenance")', { id: taskId, status: status })
+                    .done(function(response) {
+                        if (response.success) {
+                            // Success: Reload page to update lists and stats
+                            window.location.reload();
+                        } else {
+                            alert("Error updating task: " + (response.message || "Unknown error"));
+                            btn.innerHTML = originalHtml;
+                            btn.disabled = false;
+                        }
+                    })
+                    .fail(function(xhr, status, error) {
+                        alert("Error updating task. Please try again.");
+                        console.error('Error:', error);
+                        btn.innerHTML = originalHtml;
+                        btn.disabled = false;
+                    });
+            }
+        }
+    </script>
+
+    <style>
+        .stat-box {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            transition: all 0.3s ease;
+        }
+
+            .stat-box:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+            .stat-box h4 {
+                color: var(--primary);
+                font-weight: bold;
+                margin: 0.5rem 0;
+            }
+
+            .stat-box p {
+                margin: 0;
+                color: var(--text-muted);
+            }
+
+        .filter-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .task-item {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .task-item:hover {
+                border-color: var(--primary);
+                transform: translateX(5px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .task-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .task-content {
+            padding-left: 0.5rem;
+        }
+
+        .task-title {
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-description {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+            .task-meta span {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+    </style>
+}
+
+@* @model IEnumerable<StayHereProperties.Models.MaintenanceTicket>
+
+@{
+    ViewData["Title"] = "My Maintenance Tasks";
+
+    // Calculate Stats In-Memory for the view
+    var totalTasks = Model.Count();
+    var pendingTasks = Model.Count(t => t.Status == "Pending");
+    var inProgress = Model.Count(t => t.Status == "In Progress");
+    var completed = Model.Count(t => t.Status == "Resolved");
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-task'></i> My Maintenance Tasks</h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="Maintenance" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back to List
+            </a>
+            <button class="btn-action" onclick="window.location.reload()">
+                <i class='bx bx-sync'></i> Sync Tasks
+            </button>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@totalTasks</h4>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@pendingTasks</h4>
+                <p>Pending</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@inProgress</h4>
+                <p>In Progress</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@completed</h4>
+                <p>Completed</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section mb-4">
+        <h5 class="mb-3"><i class='bx bx-filter'></i> Filter My Tasks</h5>
+        <form method="get" asp-action="MyTasks" id="taskFilterForm">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-select" onchange="document.getElementById('taskFilterForm').submit()">
+                        <option value="">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Resolved">Completed</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="urgency" class="form-select" onchange="document.getElementById('taskFilterForm').submit()">
+                        <option value="">All Priorities</option>
+                        <option value="High">High Priority</option>
+                        <option value="Medium">Medium Priority</option>
+                        <option value="Low">Low Priority</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <a asp-action="MyTasks" class="btn btn-outline-secondary w-100">Clear Filters</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="tasks-container">
+        @foreach (var task in Model)
+        {
+            <div class="task-item">
+                <div class="task-header">
+                    <div class="task-badges">
+                        <span class="badge @(task.Urgency == "High" || task.Urgency == "Emergency" ? "bg-danger" : task.Urgency == "Medium" ? "bg-warning text-dark" : "bg-info")">
+                            @task.Urgency
+                        </span>
+
+                        <span class="badge @(task.Status == "Resolved" ? "bg-success" : task.Status == "In Progress" ? "bg-primary" : "bg-secondary")">
+                            @task.Status
+                        </span>
+                    </div>
+
+                    <div class="task-actions">
+                        @if (task.Status == "Pending")
+                        {
+                            <button class="btn btn-warning btn-sm" onclick="updateTaskStatus('@task.Id', 'In Progress')">
+                                <i class='bx bx-loader'></i> Start
+                            </button>
+                        }
+                        else if (task.Status == "In Progress")
+                        {
+                            <button class="btn btn-success btn-sm" onclick="updateTaskStatus('@task.Id', 'Resolved')">
+                                <i class='bx bx-check'></i> Complete
+                            </button>
+                        }
+
+                        <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-primary btn-sm">
+                            <i class='bx bx-show'></i> View
+                        </a>
+                    </div>
+                </div>
+
+                <div class="task-content">
+                    <h5 class="task-title">@task.Title</h5>
+                    <p class="task-description">@task.Description</p>
+                    <div class="task-meta">
+                        <span><i class='bx bx-building-house'></i> @task.PropertyName - @task.UnitNumber</span>
+                        <span><i class='bx bx-time'></i> Reported: @task.ReportedDate.ToString("dd MMM")</span>
+                        <span><i class='bx bx-user'></i> @task.TenantName</span>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="text-center py-5 text-muted">
+                <i class='bx bx-task-x fs-1'></i>
+                <p class="mt-2">No tasks found assigned to you.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateTaskStatus(taskId, status) {
+            // Visual confirmation
+            if (confirm(`Update task status to '${status}'?`)) {
+
+                // Find the button that was clicked and show loading spinner
+                const btn = event.target.closest('button');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="bx bx-loader bx-spin"></i>';
+                btn.disabled = true;
+
+                // Call the Server
+                $.post('/Maintenance/UpdateStatus', { id: taskId, status: status })
+                    .done(function() {
+                        // Success: Reload page to update lists and stats
+                        window.location.reload();
+                    })
+                    .fail(function() {
+                        alert("Error updating task.");
+                        btn.innerHTML = originalHtml;
+                        btn.disabled = false;
+                    });
+            }
+        }
+    </script>
+
+    <style>
+        .task-item {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .task-item:hover {
+                border-color: var(--primary);
+                transform: translateX(5px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .task-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .task-content {
+            padding-left: 0.5rem;
+        }
+
+        .task-title {
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-description {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+            .task-meta span {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+        .action-section {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+    </style>
+}
+   <style>
+        .task-item {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .task-item:hover {
+                border-color: var(--primary);
+                transform: translateX(5px);
+                box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .task-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .task-content {
+            padding-left: 0.5rem;
+        }
+
+        .task-title {
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-description {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+            .task-meta span {
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+
+        .action-section {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+</style>
+} *@

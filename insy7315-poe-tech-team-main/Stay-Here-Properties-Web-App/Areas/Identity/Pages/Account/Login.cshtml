@@ -1,0 +1,136 @@
+﻿@page
+@model StayHereProperties.Areas.Identity.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Sign In - StayHereProperties";
+}
+
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="wrapper mx-auto">
+        <div class="text-center mb-4">
+            <i class='bx bx-building-house text-primary' style="font-size: 3rem;"></i>
+            <h2 class="mt-2">Welcome Back</h2>
+            <p class="text-muted">Sign in to manage your properties</p>
+        </div>
+
+        <form id="account" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="input-with-icon mb-3">
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="Enter your email" />
+                <i class='bx bx-envelope'></i>
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="input-with-icon mb-3">
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="Enter your password" />
+                <i class='bx bx-lock-alt'></i>
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" asp-for="Input.RememberMe" />
+                    <label class="form-check-label small" asp-for="Input.RememberMe">Remember me</label>
+                </div>
+                <a asp-page="./ForgotPassword" class="small text-primary text-decoration-none">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary rounded w-100 mb-3">
+                <i class='bx bx-log-in'></i> Sign In
+            </button>
+
+            <div class="text-center">
+                <p class="small mb-0">
+                    Don't have an account?
+                    <a asp-page="./Register" class="text-primary text-decoration-none">Create one here</a>
+                </p>
+            </div>
+        </form>
+
+        <!-- Demo Buttons -->
+        <div class="mt-4 pt-3 border-top">
+            <p class="small text-muted text-center mb-2">Quick demo access:</p>
+            <div class="d-flex gap-2 flex-wrap justify-content-center">
+                <a href="/Account/SimulateRole?role=Admin" class="btn btn-outline-primary btn-sm flex-fill">
+                    <i class='bx bx-shield'></i> Admin
+                </a>
+                <a href="/Account/SimulateRole?role=Manager" class="btn btn-outline-secondary btn-sm flex-fill">
+                    <i class='bx bx-building'></i> Manager
+                </a>
+                <a href="/Account/SimulateRole?role=Tenant" class="btn btn-outline-success btn-sm flex-fill">
+                    <i class='bx bx-user'></i> Tenant
+                </a>
+                <a href="/Account/SimulateRole?role=Caretaker" class="btn btn-outline-warning btn-sm flex-fill">
+                    <i class='bx bx-wrench'></i> Caretaker
+                </a>
+                <a href="/Account/SimulateRole?role=ProspectiveTenant" class="btn btn-outline-info btn-sm flex-fill">
+                    <i class='bx bx-home'></i> Prospective Tenant
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .wrapper {
+            max-width: 400px;
+            width: 90%;
+            background: #fff;
+            border: 2px solid #D9981E;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+            .input-with-icon input {
+                padding-right: 2.5rem;
+                border-radius: 8px;
+                border: 1px solid #BFB6AE;
+                padding: 12px 15px;
+                font-size: 14px;
+                color: #343a40;
+                background: #fff;
+                transition: border-color 0.3s;
+            }
+
+                .input-with-icon input:focus {
+                    border-color: #D9981E;
+                    outline: none;
+                    box-shadow: 0 0 0 0.2rem rgba(217,152,30,0.25);
+                }
+
+            .input-with-icon .bx {
+                position: absolute;
+                right: 12px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 18px;
+                color: #A6702E;
+            }
+
+        .btn-primary {
+            background: #D9981E;
+            border: none;
+            border-radius: 40px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .btn-primary:hover {
+                background: #BF8C1A;
+                transform: translateY(-1px);
+            }
+
+        .form-check-input:checked {
+            background-color: #D9981E;
+            border-color: #D9981E;
+        }
+    </style>
+}

@@ -1,0 +1,191 @@
+﻿@{
+    ViewData["Title"] = "Chat Communication";
+}
+
+<div class="chat-wrapper d-flex shadow-sm rounded" style="height: 80vh; background: #F2F2F2;">
+
+    <!-- Contacts sidebar -->
+    <div class="contacts p-3 d-flex flex-column" style="width: 280px; overflow-y: auto; background: #BFB6AE; border-radius:10px 0 0 10px;">
+
+        <!-- Back button -->
+        <a asp-controller="Communication" asp-action="Index" class="btn-action mb-3" style="color:#A6702E;">
+            <i class='bx bx-arrow-back'></i> Back to Communication Console
+        </a>
+
+        <h5 class="mb-3 text-center" style="color:#A6702E;"><i class='bx bx-user'></i> Contacts</h5>
+        <ul class="list-group list-group-flush" id="contactList">
+            <li class="list-group-item contact-item active d-flex flex-column p-3 mb-2 rounded shadow-sm" data-id="1" style="background:#D9981E; color:#fff;">
+                <strong>John Doe</strong>
+                <small>Hi! Is the tap fixed yet?</small>
+            </li>
+            <li class="list-group-item contact-item d-flex flex-column p-3 mb-2 rounded shadow-sm" data-id="2" style="background:#D9B36C; color:#A6702E;">
+                <strong>Jane Smith</strong>
+                <small>Reminder: water shutdown tomorrow.</small>
+            </li>
+            <li class="list-group-item contact-item d-flex flex-column p-3 mb-2 rounded shadow-sm" data-id="3" style="background:#D9B36C; color:#A6702E;">
+                <strong>Michael Brown</strong>
+                <small>I need to schedule a viewing.</small>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Chat panel -->
+    <div class="chat-panel flex-grow-1 d-flex flex-column">
+        <div class="chat-header border-bottom p-3 bg-white d-flex justify-content-between align-items-center shadow-sm" style="color:#A6702E;">
+            <span id="chatHeader">Select a contact</span>
+            <i class='bx bx-dots-vertical-rounded'></i>
+        </div>
+
+        <div class="messages flex-grow-1 p-3 overflow-auto" id="chatMessages" style="background:#F2F2F2;">
+            <p class="text-center text-muted mt-5">Select a contact to start messaging</p>
+        </div>
+
+        <div class="input-group p-3 border-top bg-white">
+            <input type="text" class="form-control rounded-pill" id="chatInput" placeholder="Type a message..." style="background:#BFB6AE; color:#A6702E;">
+            <button class="btn" id="sendBtn" style="background:#D9981E; color:#fff;"><i class='bx bx-send'></i> Send</button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const contacts = document.querySelectorAll('.contact-item');
+        const chatHeader = document.getElementById('chatHeader');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        const messagesData = {
+            1: [
+                { sender: 'contact', text: 'Hi! Is the tap fixed yet?', time: '09:10 AM' },
+                { sender: 'you', text: 'Yes, the caretaker visited this morning.', time: '09:12 AM' },
+                { sender: 'contact', text: 'Great, thank you!', time: '09:15 AM' }
+            ],
+            2: [
+                { sender: 'contact', text: 'Reminder: water shutdown tomorrow.', time: '11:00 AM' },
+                { sender: 'you', text: 'Thanks for the heads up!', time: '11:05 AM' },
+                { sender: 'contact', text: 'No problem!', time: '11:06 AM' }
+            ],
+            3: [
+                { sender: 'contact', text: 'I need to schedule a viewing.', time: '02:15 PM' },
+                { sender: 'you', text: 'Sure, when are you available?', time: '02:20 PM' },
+                { sender: 'contact', text: 'Wednesday afternoon works.', time: '02:22 PM' }
+            ]
+        };
+
+        let currentContactId = 1; // default first contact selected
+
+        function loadMessages(contactId, contactName) {
+            currentContactId = contactId;
+            chatHeader.innerHTML = `<strong>${contactName}</strong>`;
+
+            chatMessages.innerHTML = '';
+            const msgs = messagesData[contactId] || [];
+            msgs.forEach(msg => {
+                const div = document.createElement('div');
+                div.classList.add('message', 'mb-3', 'p-3', 'shadow-sm');
+                div.style.maxWidth = '70%';
+                div.style.borderRadius = '15px';
+                div.style.wordWrap = 'break-word';
+                div.innerHTML = `<strong>${msg.sender === 'you' ? 'You' : contactName}:</strong> ${msg.text} <br><small class="text-muted">${msg.time}</small>`;
+
+                if(msg.sender === 'you') {
+                    div.classList.add('text-end');
+                    div.style.backgroundColor = '#D9981E';
+                    div.style.color = '#fff';
+                    div.style.marginLeft = 'auto';
+                } else {
+                    div.classList.add('text-start');
+                    div.style.backgroundColor = '#fff';
+                    div.style.border = '1px solid #BFB6AE';
+                }
+
+                chatMessages.appendChild(div);
+            });
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        contacts.forEach(contact => {
+            contact.addEventListener('click', () => {
+                contacts.forEach(c => {
+                    c.classList.remove('active');
+                    c.style.backgroundColor = '#D9B36C';
+                    c.style.color = '#A6702E';
+                });
+                contact.classList.add('active');
+                contact.style.backgroundColor = '#D9981E';
+                contact.style.color = '#fff';
+
+                const id = parseInt(contact.getAttribute('data-id'));
+                const name = contact.querySelector('strong').textContent;
+                loadMessages(id, name);
+            });
+        });
+
+        sendBtn.addEventListener('click', () => {
+            const text = chatInput.value.trim();
+            if (!text || !currentContactId) return;
+
+            if (!messagesData[currentContactId]) messagesData[currentContactId] = [];
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            messagesData[currentContactId].push({ sender: 'you', text, time: timeStr });
+
+            const div = document.createElement('div');
+            div.classList.add('message', 'mb-3', 'p-3', 'text-end', 'shadow-sm');
+            div.style.maxWidth = '70%';
+            div.style.borderRadius = '15px';
+            div.style.backgroundColor = '#D9981E';
+            div.style.color = '#fff';
+            div.style.marginLeft = 'auto';
+            div.style.wordWrap = 'break-word';
+            div.innerHTML = `<strong>You:</strong> ${text} <br><small class="text-light">${timeStr}</small>`;
+            chatMessages.appendChild(div);
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            chatInput.value = '';
+        });
+
+        // Load default first contact
+        const firstContact = document.querySelector('.contact-item.active');
+        if(firstContact) {
+            loadMessages(parseInt(firstContact.getAttribute('data-id')), firstContact.querySelector('strong').textContent);
+        }
+
+    </script>
+
+    <style>
+        .contact-item.active {
+            box-shadow: inset 0 0 8px #A6702E;
+        }
+
+        .contact-item:hover {
+            cursor: pointer;
+            opacity: 0.9;
+        }
+
+        .messages {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 1rem;
+        }
+
+        .btn-action {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            background: #fff;
+            border: 1px solid #D9981E;
+            transition: 0.2s;
+        }
+
+            .btn-action:hover {
+                background: #D9981E;
+                color: #fff !important;
+            }
+    </style>
+}

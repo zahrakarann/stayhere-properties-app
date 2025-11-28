@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+
+    <!-- Hero Section -->
+    <section class="hero mb-4" style="background:#D9981E; color:white; border-radius:10px; padding:2rem; text-align:center;">
+        <h1>StayHereProperties Portal</h1>
+        <p>Streamline tenant communications, broadcast announcements, and property management from one centralized platform.</p>
+    </section>
+
+    <!-- Dashboard Tiles -->
+    <div class="card-container mt-4">
+
+        <!--Back To Dashboard-->
+        <div class="card">
+            <div class="card-icon"><i class='bx bx-arrow-back'></i></div>
+            <div class="card-content">
+                <h2>Dashboard</h2>
+                <p>Navigate Back to Dashboard</p>
+                <a asp-controller="Home" asp-action="Index" class="btn-action">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Secure Messaging Tile -->
+        <div class="card">
+            <div class="card-icon"><i class='bx bx-message-rounded'></i></div>
+            <div class="card-content">
+                <h2>Secure Messaging</h2>
+                <p>Enable secure messaging between tenants and property managers or caretakers.</p>
+                <a asp-controller="Communication" asp-action="Messaging" class="btn-action">Open Messaging</a>
+            </div>
+        </div>
+
+        <!-- Broadcast Announcements Tile -->
+        <div class="card">
+            <div class="card-icon"><i class='bx bx-broadcast'></i></div>
+            <div class="card-content">
+                <h2>Broadcast Announcements</h2>
+                <p>Send broadcasts for water shutdowns, inspection days, or important notices.</p>
+                <a asp-controller="Communication" asp-action="Broadcast" class="btn-action">Open Broadcasts</a>
+            </div>
+        </div>
+
+    </div>
+</div>

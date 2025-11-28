@@ -1,0 +1,328 @@
+﻿@model LeaseDetailsViewModel
+
+@{
+    ViewData["Title"] = "Lease Details";
+    var lease = Model.Lease;
+}
+
+@if (lease is null)
+{
+    <div class="alert alert-danger">Lease not found.</div>
+    return;
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class='bx bx-contract'></i> Lease Agreement #@lease.Id</h2>
+            <p class="text-muted mb-0">@lease.PropertyName - @lease.UnitNumber</p>
+        </div>
+        <div>
+            <a asp-controller="Leases" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back to Leases
+            </a>
+            <a asp-controller="Leases" asp-action="Renew" asp-route-id="@lease.Id" class="btn-action">
+                <i class='bx bx-reset'></i> Renew
+            </a>
+        </div>
+    </div>
+
+    <div class="alert @(lease.Status == "Active" ? "alert-success" : lease.Status == "Expiring Soon" ? "alert-warning" : "alert-danger") mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="alert-heading mb-1">Lease Status: @lease.Status</h4>
+                <p class="mb-0">
+                    @if (lease.Status == "Expiring Soon")
+                    {
+                        @:Expires on @lease.EndDate.ToString("dd MMM yyyy") - renew soon.
+                    }
+                    else if (lease.Status == "Expired")
+                    {
+                        @:Lease expired on @lease.EndDate.ToString("dd MMM yyyy").
+                    }
+                    else
+                    {
+                        @:Lease is active and in good standing.
+                    }
+                </p>
+            </div>
+            <span class="badge @(lease.Status == "Active" ? "bg-success" : lease.Status == "Expiring Soon" ? "bg-warning text-dark" : "bg-danger") fs-6">
+                @lease.Status
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-info-circle'></i> Lease Information</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <label>Tenant Name</label>
+                            <p>@lease.TenantName</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Property</label>
+                            <p>@lease.PropertyName</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Unit</label>
+                            <p>@lease.UnitNumber</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <label>Monthly Rent</label>
+                            <p class="text-success fw-bold">R @lease.MonthlyRent.ToString("N0")</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Security Deposit</label>
+                            <p class="text-info">R @lease.SecurityDeposit.ToString("N0")</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Payment Due</label>
+                            <p>@lease.PaymentDueDay<sup>th</sup> of each month</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-calendar'></i> Dates & Financials</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <label>Start Date</label>
+                            <p>@lease.StartDate.ToString("dd MMM yyyy")</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>End Date</label>
+                            <p class="@(lease.Status == "Expired" ? "text-danger fw-bold" : string.Empty)">@lease.EndDate.ToString("dd MMM yyyy")</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Lease Type</label>
+                            <p>@lease.LeaseType</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <label>Total Paid</label>
+                            <p class="text-success fw-bold">R @Model.TotalPaid.ToString("N0")</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Outstanding</label>
+                            <p class="text-danger fw-bold">R @Model.OutstandingBalance.ToString("N0")</p>
+                        </div>
+                        <div class="detail-item">
+                            <label>Created / Updated</label>
+                            <p>
+                                @lease.CreatedAt.ToString("dd MMM yyyy")<br />
+                                <small class="text-muted">Updated @lease.UpdatedAt.ToString("dd MMM yyyy")</small>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-credit-card'></i> Payment History</h4>
+                @if (Model.Payments.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Method</th>
+                                    <th>Status</th>
+                                    <th>Reference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var payment in Model.Payments)
+                                {
+                                    <tr>
+                                        <td>@payment.PaymentDate.ToString("dd MMM yyyy")</td>
+                                        <td>R @payment.Amount.ToString("N0")</td>
+                                        <td>@payment.Method</td>
+                                        <td>
+                                            <span class="badge @(payment.Status == "Paid" ? "bg-success" : "bg-warning")">
+                                                @payment.Status
+                                            </span>
+                                        </td>
+                                        <td>@payment.Reference</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No payments recorded yet.</p>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(lease.Terms))
+            {
+                <div class="detail-section">
+                    <h4 class="section-title"><i class='bx bx-file'></i> Terms & Notes</h4>
+                    <p>@lease.Terms</p>
+                    @if (!string.IsNullOrWhiteSpace(lease.Notes))
+                    {
+                        <div class="alert alert-info mt-3">
+                            <strong>Notes:</strong> @lease.Notes
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="action-section">
+                <h4 class="section-title"><i class='bx bx-cog'></i> Lease Actions</h4>
+                <div class="action-buttons">
+                    <a asp-controller="Leases" asp-action="Renew" asp-route-id="@lease.Id" class="btn btn-warning w-100 mb-2">
+                        <i class='bx bx-reset'></i> Renew Lease
+                    </a>
+                    <button class="btn btn-info w-100 mb-2" type="button" onclick="alert('Reminder sent')">
+                        <i class='bx bx-bell'></i> Send Reminder
+                    </button>
+                    <button class="btn btn-secondary w-100 mb-2" type="button" onclick="alert('Note added')">
+                        <i class='bx bx-note'></i> Add Note
+                    </button>
+                    <button class="btn btn-outline-danger w-100" type="button" onclick="alert('Termination workflow coming soon')">
+                        <i class='bx bx-x'></i> Terminate Lease
+                    </button>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-user'></i> Tenant Contact</h4>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <i class='bx bx-phone'></i>
+                        <span>@lease.TenantPhone</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class='bx bx-envelope'></i>
+                        <span>@lease.TenantEmail</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class='bx bx-map'></i>
+                        <span>@lease.PropertyName - @lease.UnitNumber</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-chart'></i> Financial Snapshot</h4>
+                <ul class="list-unstyled mb-0">
+                    <li class="d-flex justify-content-between py-2">
+                        <span>Total Rent</span>
+                        <strong>R @(lease.MonthlyRent.ToString("N0")) / mo</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-top">
+                        <span>Total Paid</span>
+                        <strong class="text-success">R @Model.TotalPaid.ToString("N0")</strong>
+                    </li>
+                    <li class="d-flex justify-content-between py-2 border-top">
+                        <span>Outstanding</span>
+                        <strong class="text-danger">R @Model.OutstandingBalance.ToString("N0")</strong>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-section mt-4">
+        <h4 class="section-title">Additional Actions</h4>
+        <div class="action-buttons">
+            <button class="btn-action" type="button" onclick="alert('Lease emailed')">
+                <i class='bx bx-envelope'></i> Email Lease
+            </button>
+            <button class="btn-action" type="button" onclick="alert('Report generated')">
+                <i class='bx bx-report'></i> Generate Report
+            </button>
+            <button class="btn-action" type="button" onclick="alert('Payment flow coming soon')">
+                <i class='bx bx-money'></i> Record Payment
+            </button>
+            <button class="btn-action" type="button" onclick="alert('Maintenance flow coming soon')">
+                <i class='bx bx-wrench'></i> Maintenance Request
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .detail-section {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        margin-bottom: 1.5rem;
+    }
+
+    .detail-item {
+        margin-bottom: 1.25rem;
+    }
+
+    .detail-item label {
+        font-weight: 600;
+        color: var(--text-dark);
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .detail-item p {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 1.1rem;
+    }
+
+    .action-section {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        margin-bottom: 1.5rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.75rem;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .contact-item i {
+        color: var(--primary);
+        font-size: 1.25rem;
+        width: 1.5rem;
+    }
+
+    .section-title {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--card-bg);
+    }
+</style>

@@ -1,0 +1,196 @@
+﻿@model LeaseIndexViewModel
+
+@{
+    ViewData["Title"] = "Lease Management";
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-contract'></i> Lease Management</h2>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back To Dashboard
+            </a>
+            <a asp-controller="Leases" asp-action="Create" class="btn-action">
+                <i class='bx bx-plus'></i> Add New Lease
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@Model.ActiveCount</h4>
+                <p>Active Leases</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@Model.ExpiringSoonCount</h4>
+                <p>Expiring Soon</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>R @Model.MonthlyRevenue.ToString("N0")</h4>
+                <p>Monthly Revenue</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@Model.OccupancyRate.ToString("N1")%</h4>
+                <p>Occupancy (@Model.OccupiedUnits/@Model.TotalUnits units)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="filter-section mb-4">
+        <h5 class="mb-3"><i class='bx bx-filter'></i> Filter Leases</h5>
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <select class="form-select" name="status" onchange="this.form.submit()">
+                    <option value="all" selected="@((Model.StatusFilter ?? "all") == "all")">All Statuses</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                    <option value="Expiring Soon" selected="@(Model.StatusFilter == "Expiring Soon")">Expiring Soon</option>
+                    <option value="Expired" selected="@(Model.StatusFilter == "Expired")">Expired</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <p class="text-muted mb-0 small">Filtering by additional criteria will be added soon.</p>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Leases.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Lease ID</th>
+                        <th>Tenant</th>
+                        <th>Property / Unit</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Rent</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lease in Model.Leases)
+                    {
+                        var statusClass = lease.Status switch
+                        {
+                            "Expired" => "danger",
+                            "Expiring Soon" => "warning",
+                            _ => "success"
+                        };
+
+                        <tr class="@(lease.Status == "Expiring Soon" ? "table-warning" : string.Empty)">
+                            <td><strong>#@(lease.Id)</strong></td>
+                            <td>
+                                <div class="fw-semibold">@lease.TenantName</div>
+                                <small class="text-muted">@lease.TenantEmail</small>
+                            </td>
+                            <td>
+                                <div>@lease.PropertyName</div>
+                                <small class="text-muted">@lease.UnitNumber</small>
+                            </td>
+                            <td>@lease.StartDate.ToString("dd MMM yyyy")</td>
+                            <td>@lease.EndDate.ToString("dd MMM yyyy")</td>
+                            <td>R @lease.MonthlyRent.ToString("N0")</td>
+                            <td>
+                                <span class="badge bg-@statusClass">@lease.Status</span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a asp-action="Details" asp-route-id="@lease.Id" class="btn btn-outline-info">
+                                        <i class='bx bx-show'></i>
+                                    </a>
+                                    <a asp-action="Renew" asp-route-id="@lease.Id" class="btn btn-outline-warning">
+                                        <i class='bx bx-reset'></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <strong>No leases found.</strong> Create the first lease to get started.
+        </div>
+    }
+
+    <div class="action-section mt-4">
+        <h4 class="section-title">Lease Actions</h4>
+        <div class="action-buttons">
+            <a asp-controller="Leases" asp-action="Create" class="btn-action">
+                <i class='bx bx-plus'></i> Create New Lease
+            </a>
+            <a asp-controller="Leases" asp-action="Index" class="btn-action">
+                <i class='bx bx-refresh'></i> Refresh List
+            </a>
+            <button type="button" class="btn-action" onclick="alert('Export coming soon')">
+                <i class='bx bx-export'></i> Export Leases
+            </button>
+            <button type="button" class="btn-action" onclick="alert('Renewal reminders coming soon')">
+                <i class='bx bx-bell'></i> Renewal Reminders
+            </button>
+        </div>
+    </div>
+
+    @if (Model.ExpiringSoonCount > 0)
+    {
+        <div class="alert alert-warning mt-4">
+            <div class="d-flex align-items-center">
+                <i class='bx bx-error-circle me-2' style="font-size: 1.5rem;"></i>
+                <div>
+                    <h5 class="mb-1">@Model.ExpiringSoonCount lease(s) expiring within 30 days</h5>
+                    <p class="mb-0">Send renewal notices before they lapse.</p>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .filter-section {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .table-warning {
+        background-color: rgba(255, 193, 7, 0.1) !important;
+    }
+
+    .action-section {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .section-title {
+        color: var(--primary);
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .alert-warning {
+        border-left: 4px solid #ffc107;
+    }
+</style>

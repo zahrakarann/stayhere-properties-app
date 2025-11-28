@@ -1,0 +1,968 @@
+﻿@model StayHereProperties.Models.CreateTicketViewModel
+@{
+    ViewData["Title"] = "Report Maintenance Issue";
+}
+
+<div class="d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="wrapper mx-auto">
+        <div class="form-header text-center mb-4">
+            <div class="header-icon">
+                <i class='bx bx-wrench'></i>
+            </div>
+            <h2>Report Maintenance Issue</h2>
+            <p class="text-muted">Fill out the form below to submit a maintenance request</p>
+        </div>
+
+        <!-- Alert Messages -->
+        @if (TempData["AlertMessage"] != null)
+        {
+            <div class="alert alert-@(TempData["AlertType"] ?? "info") alert-dismissible fade show" role="alert">
+                <i class='bx @(TempData["AlertType"]?.ToString() == "success" ? "bx-check-circle" : TempData["AlertType"]?.ToString() == "danger" ? "bx-error-circle" : "bx-info-circle")'></i>
+                @TempData["AlertMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <form id="maintenanceForm" asp-action="Create" asp-controller="Maintenance" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <!-- Property & Unit Selection -->
+            <div class="form-section">
+                <h5 class="section-title"><i class='bx bx-map'></i> Location</h5>
+
+                <div class="input-with-icon mb-3">
+                    <select asp-for="PropertyId" asp-items="Model.Properties" class="form-control" required>
+                        <option value="">Select Property</option>
+                    </select>
+                    <i class='bx bx-building-house'></i>
+                    <span asp-validation-for="PropertyId" class="text-danger"></span>
+                </div>
+
+                <div class="input-with-icon mb-3">
+                    <select asp-for="UnitId" id="UnitId" class="form-control" required disabled>
+                        <option value="">Select Unit (Choose Property First)</option>
+                    </select>
+                    <i class='bx bx-home'></i>
+                    <span asp-validation-for="UnitId" class="text-danger"></span>
+                    <small class="form-text text-muted ms-5">Units will load after selecting a property</small>
+                </div>
+            </div>
+
+            <!-- Issue Details -->
+            <div class="form-section">
+                <h5 class="section-title"><i class='bx bx-info-circle'></i> Issue Details</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-with-icon mb-3">
+                            <select asp-for="Category" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="Plumbing">🚰 Plumbing</option>
+                                <option value="Electrical">⚡ Electrical</option>
+                                <option value="Structural">🏗️ Structural</option>
+                                <option value="Appliance">🔧 Appliance</option>
+                                <option value="HVAC">❄️ HVAC</option>
+                                <option value="Pest Control">🐛 Pest Control</option>
+                                <option value="Other">📋 Other</option>
+                            </select>
+                            <i class='bx bx-category'></i>
+                            <span asp-validation-for="Category" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-with-icon mb-3">
+                            <select asp-for="Urgency" id="Urgency" class="form-control" required>
+                                <option value="">Select Urgency Level</option>
+                                <option value="Low">🟢 Low - Cosmetic/Normal wear</option>
+                                <option value="Medium">🟡 Medium - Needs attention soon</option>
+                                <option value="High">🟠 High - Urgent repair needed</option>
+                                <option value="Emergency">🔴 Emergency - Immediate danger</option>
+                            </select>
+                            <i class='bx bx-error-circle'></i>
+                            <span asp-validation-for="Urgency" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-with-icon mb-3">
+                    <input asp-for="IssueTitle" class="form-control" placeholder="Brief issue title (e.g., Leaking faucet in kitchen)" required maxlength="100" />
+                    <i class='bx bx-edit'></i>
+                    <span asp-validation-for="IssueTitle" class="text-danger"></span>
+                </div>
+
+                <div class="input-with-icon mb-3">
+                    <textarea asp-for="Description" class="form-control" placeholder="Describe the issue in detail...&#10;&#10;• What is the problem?&#10;• Where exactly is it located?&#10;• When did it start?&#10;• How severe is it?" rows="5" required></textarea>
+                    <i class='bx bx-comment-dots'></i>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Contact & Photos -->
+            <div class="form-section">
+                <h5 class="section-title"><i class='bx bx-phone'></i> Contact & Documentation</h5>
+
+                <div class="input-with-icon mb-3">
+                    <input asp-for="ContactNumber" class="form-control" placeholder="Your contact number (e.g., 082 123 4567)" required pattern="[0-9\s\-\+\(\)]+" />
+                    <i class='bx bx-phone'></i>
+                    <span asp-validation-for="ContactNumber" class="text-danger"></span>
+                    <small class="form-text text-muted ms-5">We'll contact you at this number for updates</small>
+                </div>
+
+                <div class="photo-upload-section mb-3">
+                    <label class="form-label">
+                        <i class='bx bx-image-add'></i> Upload Photos (Optional)
+                    </label>
+                    <input type="file" asp-for="IssuePhotos" id="IssuePhotos" class="form-control" multiple accept="image/*" />
+                    <small class="form-text text-muted">
+                        <i class='bx bx-info-circle'></i> Upload up to 5 photos showing the issue. This helps us diagnose the problem faster.
+                    </small>
+                    <div id="photoPreview" class="photo-preview mt-2"></div>
+                </div>
+            </div>
+
+            <!-- Emergency Access -->
+            <div class="form-section">
+                <div class="emergency-checkbox">
+                    <input asp-for="EmergencyAccess" class="form-check-input" type="checkbox" id="EmergencyAccess">
+                    <label class="form-check-label" for="EmergencyAccess">
+                        <i class='bx bx-error text-danger'></i>
+                        <strong>This is an emergency requiring immediate access to the unit</strong>
+                        <br>
+                        <small class="text-muted">Check this if the issue poses immediate danger (fire, flood, gas leak, etc.) or requires urgent entry. This will automatically set urgency to Emergency.</small>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Important Information -->
+            <div class="alert alert-info mb-4">
+                <h6><i class='bx bx-info-circle'></i> What happens next?</h6>
+                <ul class="mb-0">
+                    <li>You'll receive a confirmation with your ticket number</li>
+                    <li>A maintenance team will be assigned based on urgency</li>
+                    <li>You'll get updates via SMS/Email</li>
+                    <li>You can track progress in the maintenance dashboard</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mb-3">
+                <button type="submit" class="btn btn-primary rounded flex-grow-1">
+                    <i class='bx bx-paper-plane'></i> Submit Maintenance Request
+                </button>
+            </div>
+
+            <div class="d-flex gap-3">
+                <a asp-controller="Maintenance" asp-action="Index" class="btn btn-outline-secondary rounded flex-grow-1">
+                    <i class='bx bx-arrow-back'></i> Back to Maintenance Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Dynamic Unit Loading when property changes
+            $('#PropertyId').on('change', function() {
+                var propertyId = $(this).val();
+                var unitSelect = $('#UnitId');
+
+                // Clear and show loading
+                unitSelect.empty().append('<option value="">Loading units...</option>');
+                unitSelect.prop('disabled', true);
+
+                if (propertyId) {
+                    // Make AJAX call to get units
+                    $.ajax({
+                        url: '@Url.Action("GetUnits", "Maintenance")',
+                        type: 'GET',
+                        data: { propertyId: propertyId },
+                        success: function(data) {
+                            unitSelect.empty().append('<option value="">Select Unit</option>');
+
+                            if (data && data.length > 0) {
+                                $.each(data, function(i, unit) {
+                                    var statusIcon = unit.status === 'Occupied' ? '🏠' : '🔓';
+                                    unitSelect.append($('<option></option>')
+                                        .attr('value', unit.id)
+                                        .text(statusIcon + ' ' + unit.number));
+                                });
+                                unitSelect.prop('disabled', false);
+                            } else {
+                                unitSelect.append('<option value="">No units available for this property</option>');
+                                unitSelect.prop('disabled', true);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Error loading units:', error);
+                            unitSelect.empty().append('<option value="">Error loading units. Please try again.</option>');
+                        }
+                    });
+                } else {
+                    unitSelect.empty().append('<option value="">Select Unit (Choose Property First)</option>');
+                }
+            });
+
+            // Auto-set urgency to Emergency when emergency access is checked
+            $('#EmergencyAccess').on('change', function() {
+                if (this.checked) {
+                    $('#Urgency').val('Emergency');
+                    showNotification('Urgency automatically set to Emergency', 'warning');
+                }
+            });
+
+            // Photo upload preview and validation
+            $('#IssuePhotos').on('change', function() {
+                var files = this.files;
+                var previewContainer = $('#photoPreview');
+                previewContainer.empty();
+
+                if (files.length > 5) {
+                    alert('⚠️ You can only upload a maximum of 5 photos.');
+                    this.value = '';
+                    return;
+                }
+
+                // Show preview of selected images
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    if (file.type.startsWith('image/')) {
+                        var reader = new FileReader();
+                        reader.onload = function(e) {
+                            var img = $('<img>')
+                                .attr('src', e.target.result)
+                                .addClass('preview-thumbnail');
+                            previewContainer.append(img);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }
+
+                if (files.length > 0) {
+                    showNotification(`${files.length} photo(s) selected`, 'success');
+                }
+            });
+
+            // Form submission with loading state
+            $('#maintenanceForm').on('submit', function(e) {
+                var submitBtn = $(this).find('button[type="submit"]');
+
+                // Validate that property and unit are selected
+                if (!$('#PropertyId').val() || !$('#UnitId').val()) {
+                    e.preventDefault();
+                    alert('⚠️ Please select both a property and a unit before submitting.');
+                    return false;
+                }
+
+                submitBtn.html('<i class="bx bx-loader bx-spin"></i> Submitting Request...').prop('disabled', true);
+            });
+
+            // Helper function to show notifications
+            function showNotification(message, type) {
+                var alertClass = type === 'success' ? 'alert-success' : type === 'warning' ? 'alert-warning' : 'alert-info';
+                var iconClass = type === 'success' ? 'bx-check-circle' : type === 'warning' ? 'bx-error' : 'bx-info-circle';
+
+                var notification = $('<div>')
+                    .addClass(`alert ${alertClass} alert-dismissible fade show`)
+                    .attr('role', 'alert')
+                    .html(`<i class='bx ${iconClass}'></i> ${message}`)
+                    .append('<button type="button" class="btn-close" data-bs-dismiss="alert"></button>');
+
+                $('.wrapper').prepend(notification);
+
+                setTimeout(function() {
+                    notification.fadeOut(function() { $(this).remove(); });
+                }, 3000);
+            }
+        });
+    </script>
+
+    <style>
+        .wrapper {
+            max-width: 900px;
+            background: var(--background);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .form-header .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), #e6a034);
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+
+            .form-header .header-icon i {
+                font-size: 2.5rem;
+                color: white;
+            }
+
+        .form-header h2 {
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+            .input-with-icon i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--primary);
+                z-index: 10;
+                font-size: 1.2rem;
+            }
+
+            .input-with-icon .form-control,
+            .input-with-icon .form-select,
+            .input-with-icon select,
+            .input-with-icon textarea {
+                padding-left: 45px;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                transition: all 0.3s ease;
+            }
+
+                .input-with-icon .form-control:focus,
+                .input-with-icon .form-select:focus,
+                .input-with-icon select:focus,
+                .input-with-icon textarea:focus {
+                    border-color: var(--primary);
+                    box-shadow: 0 0 0 0.2rem rgba(217, 152, 30, 0.25);
+                }
+
+            .input-with-icon textarea {
+                padding-top: 15px;
+            }
+
+        .emergency-checkbox {
+            background: #fff3cd;
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 2px solid #ffc107;
+        }
+
+            .emergency-checkbox .form-check-input {
+                width: 1.5rem;
+                height: 1.5rem;
+                margin-top: 0.25rem;
+                cursor: pointer;
+            }
+
+            .emergency-checkbox label {
+                cursor: pointer;
+                padding-left: 0.5rem;
+            }
+
+        .photo-upload-section {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px dashed var(--primary);
+        }
+
+            .photo-upload-section .form-control {
+                border: none;
+                padding: 0.5rem;
+            }
+
+        .photo-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-thumbnail {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #e6a034);
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(217, 152, 30, 0.4);
+            }
+
+        .btn-outline-secondary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+            .btn-outline-secondary:hover {
+                background: var(--primary);
+                color: white;
+            }
+
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+
+        .alert-info {
+            background: #e7f3ff;
+            color: #004085;
+        }
+
+            .alert-info h6 {
+                font-weight: 600;
+                margin-bottom: 0.75rem;
+            }
+
+        .alert ul {
+            padding-left: 1.5rem;
+        }
+
+            .alert ul li {
+                margin-bottom: 0.25rem;
+            }
+
+        .text-danger {
+            display: block;
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        @@media (max-width: 768px) {
+            .wrapper {
+                padding: 1.5rem;
+            }
+
+            .form-header .header-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+                .form-header .header-icon i {
+                    font-size: 2rem;
+                }
+        }
+    </style>
+}
+
+
+@* @model StayHereProperties.Models.CreateTicketViewModel
+@{
+    ViewData["Title"] = "Report Maintenance Issue";
+}
+
+<div class="d-flex justify-content-center align-items-center min-vh-100 py-5">
+    <div class="wrapper mx-auto">
+        <div class="form-header text-center mb-4">
+            <div class="header-icon">
+                <i class='bx bx-wrench'></i>
+            </div>
+            <h2>Report Maintenance Issue</h2>
+            <p class="text-muted">Fill out the form below to submit a maintenance request</p>
+        </div>
+
+        <!-- Alert Messages -->
+        @if (TempData["AlertMessage"] != null)
+        {
+            <div class="alert alert-@(TempData["AlertType"] ?? "info") alert-dismissible fade show" role="alert">
+                <i class='bx @(TempData["AlertType"] == "success" ? "bx-check-circle" : TempData["AlertType"] == "danger" ? "bx-error-circle" : "bx-info-circle")'></i>
+                @TempData["AlertMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <form id="maintenanceForm" asp-action="Create" asp-controller="Maintenance" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <!-- Property & Unit Selection -->
+            <div class="form-section">
+                <h5 class="section-title"><i class='bx bx-map'></i> Location</h5>
+
+                <div class="input-with-icon mb-3">
+                    <select asp-for="PropertyId" asp-items="Model.Properties" class="form-control" required>
+                        <option value="">Select Property</option>
+                    </select>
+                    <i class='bx bx-building-house'></i>
+                    <span asp-validation-for="PropertyId" class="text-danger"></span>
+                </div>
+
+                <div class="input-with-icon mb-3">
+                    <select asp-for="UnitId" id="UnitId" class="form-control" required disabled>
+                        <option value="">Select Unit (Choose Property First)</option>
+                    </select>
+                    <i class='bx bx-home'></i>
+                    <span asp-validation-for="UnitId" class="text-danger"></span>
+                    <small class="form-text text-muted ms-5">Units will load after selecting a property</small>
+                </div>
+            </div>
+
+            <!-- Issue Details -->
+            <div class="form-section">
+                <h5 class="section-title"><i class='bx bx-info-circle'></i> Issue Details</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-with-icon mb-3">
+                            <select asp-for="Category" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="Plumbing">🚰 Plumbing</option>
+                                <option value="Electrical">⚡ Electrical</option>
+                                <option value="Structural">🏗️ Structural</option>
+                                <option value="Appliance">🔧 Appliance</option>
+                                <option value="HVAC">❄️ HVAC</option>
+                                <option value="Pest Control">🐛 Pest Control</option>
+                                <option value="Other">📋 Other</option>
+                            </select>
+                            <i class='bx bx-category'></i>
+                            <span asp-validation-for="Category" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-with-icon mb-3">
+                            <select asp-for="Urgency" id="Urgency" class="form-control" required>
+                                <option value="">Select Urgency Level</option>
+                                <option value="Low">🟢 Low - Cosmetic/Normal wear</option>
+                                <option value="Medium">🟡 Medium - Needs attention soon</option>
+                                <option value="High">🟠 High - Urgent repair needed</option>
+                                <option value="Emergency">🔴 Emergency - Immediate danger</option>
+                            </select>
+                            <i class='bx bx-error-circle'></i>
+                            <span asp-validation-for="Urgency" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-with-icon mb-3">
+                    <input asp-for="IssueTitle" class="form-control" placeholder="Brief issue title (e.g., Leaking faucet in kitchen)" required maxlength="100" />
+                    <i class='bx bx-edit'></i>
+                    <span asp-validation-for="IssueTitle" class="text-danger"></span>
+                </div>
+
+                <div class="input-with-icon mb-3">
+                    <textarea asp-for="Description" class="form-control" placeholder="Describe the issue in detail...&#10;&#10;• What is the problem?&#10;• Where exactly is it located?&#10;• When did it start?&#10;• How severe is it?" rows="5" required></textarea>
+                    <i class='bx bx-comment-dots'></i>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Contact & Photos -->
+            <div class="form-section">
+                <h5 class="section-title"><i class='bx bx-phone'></i> Contact & Documentation</h5>
+
+                <div class="input-with-icon mb-3">
+                    <input asp-for="ContactNumber" class="form-control" placeholder="Your contact number (e.g., 082 123 4567)" required pattern="[0-9\s\-\+\(\)]+" />
+                    <i class='bx bx-phone'></i>
+                    <span asp-validation-for="ContactNumber" class="text-danger"></span>
+                    <small class="form-text text-muted ms-5">We'll contact you at this number for updates</small>
+                </div>
+
+                <div class="photo-upload-section mb-3">
+                    <label class="form-label">
+                        <i class='bx bx-image-add'></i> Upload Photos (Optional)
+                    </label>
+                    <input type="file" asp-for="IssuePhotos" id="IssuePhotos" class="form-control" multiple accept="image/*" />
+                    <small class="form-text text-muted">
+                        <i class='bx bx-info-circle'></i> Upload up to 5 photos showing the issue. This helps us diagnose the problem faster.
+                    </small>
+                    <div id="photoPreview" class="photo-preview mt-2"></div>
+                </div>
+            </div>
+
+            <!-- Emergency Access -->
+            <div class="form-section">
+                <div class="emergency-checkbox">
+                    <input asp-for="EmergencyAccess" class="form-check-input" type="checkbox" id="EmergencyAccess">
+                    <label class="form-check-label" for="EmergencyAccess">
+                        <i class='bx bx-error text-danger'></i>
+                        <strong>This is an emergency requiring immediate access to the unit</strong>
+                        <br>
+                        <small class="text-muted">Check this if the issue poses immediate danger (fire, flood, gas leak, etc.) or requires urgent entry. This will automatically set urgency to Emergency.</small>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Important Information -->
+            <div class="alert alert-info mb-4">
+                <h6><i class='bx bx-info-circle'></i> What happens next?</h6>
+                <ul class="mb-0">
+                    <li>You'll receive a confirmation with your ticket number</li>
+                    <li>A maintenance team will be assigned based on urgency</li>
+                    <li>You'll get updates via SMS/Email</li>
+                    <li>You can track progress in the maintenance dashboard</li>
+                </ul>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-3 mb-3">
+                <button type="submit" class="btn btn-primary rounded flex-grow-1">
+                    <i class='bx bx-paper-plane'></i> Submit Maintenance Request
+                </button>
+            </div>
+
+            <div class="d-flex gap-3">
+                <a asp-controller="Maintenance" asp-action="Index" class="btn btn-outline-secondary rounded flex-grow-1">
+                    <i class='bx bx-arrow-back'></i> Back to Maintenance Dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Dynamic Unit Loading when property changes
+            $('#PropertyId').on('change', function() {
+                var propertyId = $(this).val();
+                var unitSelect = $('#UnitId');
+
+                // Clear and show loading
+                unitSelect.empty().append('<option value="">Loading units...</option>');
+                unitSelect.prop('disabled', true);
+
+                if (propertyId) {
+                    // Make AJAX call to get units
+                    $.ajax({
+                        url: '@Url.Action("GetUnits", "Maintenance")',
+                        type: 'GET',
+                        data: { propertyId: propertyId },
+                        success: function(data) {
+                            unitSelect.empty().append('<option value="">Select Unit</option>');
+
+                            if (data && data.length > 0) {
+                                $.each(data, function(i, unit) {
+                                    var statusIcon = unit.status === 'Occupied' ? '🏠' : '🔓';
+                                    unitSelect.append($('<option></option>')
+                                        .attr('value', unit.id)
+                                        .text(statusIcon + ' ' + unit.number));
+                                });
+                                unitSelect.prop('disabled', false);
+                            } else {
+                                unitSelect.append('<option value="">No units available for this property</option>');
+                                unitSelect.prop('disabled', true);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Error loading units:', error);
+                            unitSelect.empty().append('<option value="">Error loading units. Please try again.</option>');
+                        }
+                    });
+                } else {
+                    unitSelect.empty().append('<option value="">Select Unit (Choose Property First)</option>');
+                }
+            });
+
+            // Auto-set urgency to Emergency when emergency access is checked
+            $('#EmergencyAccess').on('change', function() {
+                if (this.checked) {
+                    $('#Urgency').val('Emergency');
+                    showNotification('Urgency automatically set to Emergency', 'warning');
+                }
+            });
+
+            // Photo upload preview and validation
+            $('#IssuePhotos').on('change', function() {
+                var files = this.files;
+                var previewContainer = $('#photoPreview');
+                previewContainer.empty();
+
+                if (files.length > 5) {
+                    alert('⚠️ You can only upload a maximum of 5 photos.');
+                    this.value = '';
+                    return;
+                }
+
+                // Show preview of selected images
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    if (file.type.startsWith('image/')) {
+                        var reader = new FileReader();
+                        reader.onload = function(e) {
+                            var img = $('<img>')
+                                .attr('src', e.target.result)
+                                .addClass('preview-thumbnail');
+                            previewContainer.append(img);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }
+
+                if (files.length > 0) {
+                    showNotification(`${files.length} photo(s) selected`, 'success');
+                }
+            });
+
+            // Form submission with loading state
+            $('#maintenanceForm').on('submit', function(e) {
+                var submitBtn = $(this).find('button[type="submit"]');
+
+                // Validate that property and unit are selected
+                if (!$('#PropertyId').val() || !$('#UnitId').val()) {
+                    e.preventDefault();
+                    alert('⚠️ Please select both a property and a unit before submitting.');
+                    return false;
+                }
+
+                submitBtn.html('<i class="bx bx-loader bx-spin"></i> Submitting Request...').prop('disabled', true);
+            });
+
+            // Helper function to show notifications
+            function showNotification(message, type) {
+                var alertClass = type === 'success' ? 'alert-success' : type === 'warning' ? 'alert-warning' : 'alert-info';
+                var iconClass = type === 'success' ? 'bx-check-circle' : type === 'warning' ? 'bx-error' : 'bx-info-circle';
+
+                var notification = $('<div>')
+                    .addClass(`alert ${alertClass} alert-dismissible fade show`)
+                    .attr('role', 'alert')
+                    .html(`<i class='bx ${iconClass}'></i> ${message}`)
+                    .append('<button type="button" class="btn-close" data-bs-dismiss="alert"></button>');
+
+                $('.wrapper').prepend(notification);
+
+                setTimeout(function() {
+                    notification.fadeOut(function() { $(this).remove(); });
+                }, 3000);
+            }
+        });
+    </script>
+
+    <style>
+        .wrapper {
+            max-width: 900px;
+            background: var(--background);
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .form-header .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--primary), #e6a034);
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+
+            .form-header .header-icon i {
+                font-size: 2.5rem;
+                color: white;
+            }
+
+        .form-header h2 {
+            color: var(--text-dark);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+            .input-with-icon i {
+                position: absolute;
+                left: 15px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: var(--primary);
+                z-index: 10;
+                font-size: 1.2rem;
+            }
+
+            .input-with-icon .form-control,
+            .input-with-icon .form-select,
+            .input-with-icon select,
+            .input-with-icon textarea {
+                padding-left: 45px;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                transition: all 0.3s ease;
+            }
+
+                .input-with-icon .form-control:focus,
+                .input-with-icon .form-select:focus,
+                .input-with-icon select:focus,
+                .input-with-icon textarea:focus {
+                    border-color: var(--primary);
+                    box-shadow: 0 0 0 0.2rem rgba(217, 152, 30, 0.25);
+                }
+
+            .input-with-icon textarea {
+                padding-top: 15px;
+            }
+
+        .emergency-checkbox {
+            background: #fff3cd;
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 2px solid #ffc107;
+        }
+
+            .emergency-checkbox .form-check-input {
+                width: 1.5rem;
+                height: 1.5rem;
+                margin-top: 0.25rem;
+                cursor: pointer;
+            }
+
+            .emergency-checkbox label {
+                cursor: pointer;
+                padding-left: 0.5rem;
+            }
+
+        .photo-upload-section {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px dashed var(--primary);
+        }
+
+            .photo-upload-section .form-control {
+                border: none;
+                padding: 0.5rem;
+            }
+
+        .photo-preview {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-thumbnail {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid var(--primary);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #e6a034);
+            border: none;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 12px rgba(217, 152, 30, 0.4);
+            }
+
+        .btn-outline-secondary {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+            .btn-outline-secondary:hover {
+                background: var(--primary);
+                color: white;
+            }
+
+        .alert {
+            border-radius: 8px;
+            border: none;
+        }
+
+        .alert-info {
+            background: #e7f3ff;
+            color: #004085;
+        }
+
+            .alert-info h6 {
+                font-weight: 600;
+                margin-bottom: 0.75rem;
+            }
+
+        .alert ul {
+            padding-left: 1.5rem;
+        }
+
+            .alert ul li {
+                margin-bottom: 0.25rem;
+            }
+
+        .text-danger {
+            display: block;
+            margin-top: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        @@media (max-width: 768px) {
+            .wrapper {
+                padding: 1.5rem;
+            }
+
+            .form-header .header-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+                .form-header .header-icon i {
+                    font-size: 2rem;
+                }
+        }
+    </style>
+} *@

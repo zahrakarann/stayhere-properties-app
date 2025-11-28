@@ -1,0 +1,287 @@
+﻿@model LeaseFormViewModel
+
+@{
+    ViewData["Title"] = "Create New Lease";
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-plus'></i> Create New Lease</h2>
+        <a asp-controller="Leases" asp-action="Index" class="btn-action">
+            <i class='bx bx-arrow-back'></i> Back to Leases
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-8">
+            <div class="lease-form-section">
+                <h4 class="section-title mb-4"><i class='bx bx-edit'></i> Lease Details</h4>
+                <form asp-action="Create" method="post" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="TenantName" class="form-label"></label>
+                            <input asp-for="TenantName" class="form-control" placeholder="e.g. John Doe" />
+                            <span asp-validation-for="TenantName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TenantEmail" class="form-label"></label>
+                            <input asp-for="TenantEmail" class="form-control" placeholder="tenant@email.com" />
+                            <span asp-validation-for="TenantEmail" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label asp-for="TenantPhone" class="form-label"></label>
+                            <input asp-for="TenantPhone" class="form-control" placeholder="+27 82 123 4567" />
+                            <span asp-validation-for="TenantPhone" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PropertyName" class="form-label"></label>
+                            <select asp-for="PropertyName" class="form-select" asp-items="Model.PropertyOptions">
+                                <option value="">Select Property</option>
+                            </select>
+                            <span asp-validation-for="PropertyName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label asp-for="UnitNumber" class="form-label"></label>
+                            <input asp-for="UnitNumber" class="form-control" placeholder="Unit B" />
+                            <span asp-validation-for="UnitNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="StartDate" class="form-label"></label>
+                            <input asp-for="StartDate" class="form-control" type="date" />
+                            <span asp-validation-for="StartDate" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="EndDate" class="form-label"></label>
+                            <input asp-for="EndDate" class="form-control" type="date" />
+                            <span asp-validation-for="EndDate" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label asp-for="MonthlyRent" class="form-label"></label>
+                            <input asp-for="MonthlyRent" class="form-control" min="0" step="0.01" />
+                            <span asp-validation-for="MonthlyRent" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="SecurityDeposit" class="form-label"></label>
+                            <input asp-for="SecurityDeposit" class="form-control" min="0" step="0.01" />
+                            <span asp-validation-for="SecurityDeposit" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-6">
+                            <label asp-for="PaymentDueDay" class="form-label"></label>
+                            <select asp-for="PaymentDueDay" class="form-select" asp-items="Model.PaymentDueOptions"></select>
+                            <span asp-validation-for="PaymentDueDay" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LeaseType" class="form-label"></label>
+                            <select asp-for="LeaseType" class="form-select" asp-items="Model.LeaseTypeOptions"></select>
+                            <span asp-validation-for="LeaseType" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label asp-for="Terms" class="form-label"></label>
+                        <textarea asp-for="Terms" class="form-control" rows="3" placeholder="Special terms, conditions, or notes for this lease..."></textarea>
+                        <span asp-validation-for="Terms" class="text-danger"></span>
+                    </div>
+
+                    <div class="mt-3">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Internal notes..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check mt-3">
+                        <input asp-for="EmailAgreement" class="form-check-input" />
+                        <label asp-for="EmailAgreement" class="form-check-label"></label>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class='bx bx-check'></i> Create Lease
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class='bx bx-x-circle'></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="lease-preview-section">
+                <h4 class="section-title mb-4"><i class='bx bx-show'></i> Lease Summary</h4>
+
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <i class='bx bx-file-text'></i>
+                        <h6>Lease Preview</h6>
+                    </div>
+                    <div class="preview-content">
+                        <div class="preview-item">
+                            <span class="preview-label">Tenant</span>
+                            <span class="preview-value" data-preview="TenantName">Not selected</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Property</span>
+                            <span class="preview-value" data-preview="PropertyName">Not selected</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Duration</span>
+                            <span class="preview-value" data-preview="Duration">12 months</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Monthly Rent</span>
+                            <span class="preview-value" data-preview="MonthlyRent">R 0.00</span>
+                        </div>
+                        <div class="preview-item">
+                            <span class="preview-label">Total Value</span>
+                            <span class="preview-value" data-preview="TotalValue">R 0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-tips mt-4">
+                    <h6><i class='bx bx-bulb'></i> Tips</h6>
+                    <ul class="tips-list">
+                        <li>Ensure all tenant information is accurate</li>
+                        <li>Verify rental amount and payment terms</li>
+                        <li>Review lease dates carefully</li>
+                        <li>Save a copy for your records</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const previewFields = {
+            TenantName: document.querySelector('[data-preview="TenantName"]'),
+            PropertyName: document.querySelector('[data-preview="PropertyName"]'),
+            MonthlyRent: document.querySelector('[data-preview="MonthlyRent"]'),
+            TotalValue: document.querySelector('[data-preview="TotalValue"]'),
+            Duration: document.querySelector('[data-preview="Duration"]')
+        };
+
+        document.addEventListener('input', updateLeasePreview);
+        document.addEventListener('DOMContentLoaded', updateLeasePreview);
+
+        function updateLeasePreview() {
+            const tenant = document.getElementById('TenantName').value || 'Not selected';
+            const property = document.getElementById('PropertyName').value || 'Not selected';
+            const unit = document.getElementById('UnitNumber').value;
+            const rent = parseFloat(document.getElementById('MonthlyRent').value) || 0;
+            const start = document.getElementById('StartDate').value;
+            const end = document.getElementById('EndDate').value;
+
+            previewFields.TenantName.textContent = tenant;
+            previewFields.PropertyName.textContent = unit ? `${property} - ${unit}` : property;
+            previewFields.MonthlyRent.textContent = `R ${rent.toLocaleString()}`;
+
+            if (start && end) {
+                const months = monthDiff(new Date(start), new Date(end));
+                previewFields.Duration.textContent = `${months} month${months === 1 ? '' : 's'}`;
+                previewFields.TotalValue.textContent = `R ${(rent * months).toLocaleString()}`;
+            }
+        }
+
+        function monthDiff(d1, d2) {
+            const months = (d2.getFullYear() - d1.getFullYear()) * 12;
+            return Math.max(1, months - d1.getMonth() + d2.getMonth());
+        }
+    </script>
+
+    <style>
+        .lease-form-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+        }
+
+        .lease-preview-section {
+            background: var(--background);
+            padding: 2rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .preview-card {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--card-bg);
+            overflow: hidden;
+        }
+
+        .preview-header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .preview-content {
+            padding: 1.5rem;
+        }
+
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--card-bg);
+        }
+
+            .preview-item:last-child {
+                border-bottom: none;
+            }
+
+        .preview-label {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .preview-value {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .quick-tips {
+            background: rgba(217, 152, 30, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tips-list {
+            margin: 0;
+            padding-left: 1rem;
+            color: var(--text-light);
+        }
+
+            .tips-list li {
+                margin-bottom: 0.5rem;
+                font-size: 0.9rem;
+            }
+    </style>
+}

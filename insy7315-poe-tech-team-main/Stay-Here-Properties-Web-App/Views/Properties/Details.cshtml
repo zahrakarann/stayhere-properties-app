@@ -1,0 +1,478 @@
+﻿@model StayHereProperties.Models.Property
+@{
+    ViewData["Title"] = "Property Details";
+    var units = ViewBag.Units as List<StayHereProperties.Models.Unit> ?? new List<StayHereProperties.Models.Unit>();
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-building-house'></i> Property Details</h2>
+        <div>
+            <a asp-controller="Properties" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back to Properties
+            </a>
+            <a asp-controller="Properties" asp-action="Edit" asp-route-id="@Model.Id" class="btn-action">
+                <i class='bx bx-edit'></i> Edit Property
+            </a>
+        </div>
+    </div>
+
+    <!-- Property Header -->
+    <div class="property-header bg-light p-4 rounded mb-4">
+        <div class="row">
+            <div class="col-md-8">
+                <h3 class="text-primary">@Model.PropertyName</h3>
+                <p class="mb-1">
+                    <i class='bx bx-map'></i>
+                    @Model.Address, @Model.City @(!string.IsNullOrEmpty(Model.PostalCode) ? ", " + Model.PostalCode : "")
+                </p>
+                <p class="mb-0 text-muted">Property ID: #@Model.Id</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <div class="status-badge">
+                    @if (Model.OccupiedUnits == Model.NumberOfUnits)
+                    {
+                        <span class="status-label approved">Fully Occupied</span>
+                    }
+                    else if (Model.OccupiedUnits > 0)
+                    {
+                        <span class="status-label pending">Partially Occupied</span>
+                    }
+                    else
+                    {
+                        <span class="status-label rejected">Vacant</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Property Information -->
+        <div class="col-md-6">
+            <div class="details-section">
+                <h4 class="details-heading"><i class='bx bx-info-circle'></i> Property Information</h4>
+                <div class="details-item">
+                    <strong><i class='bx bx-category'></i> Type:</strong>
+                    @Model.PropertyType
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Bedrooms:</strong> @Model.Bedrooms
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Bathrooms:</strong> @Model.Bathrooms
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Parking:</strong> @Model.Parking
+                    </div>
+                </div>
+                <hr />
+                <div class="details-item">
+                    <strong><i class='bx bx-home'></i> Total Units:</strong>
+                    @Model.NumberOfUnits
+                </div>
+                <div class="details-item">
+                    <strong><i class='bx bx-user-check'></i> Occupied Units:</strong>
+                    @Model.OccupiedUnits
+                </div>
+                <div class="details-item">
+                    <strong><i class='bx bx-money'></i> Monthly Revenue:</strong>
+                    R @Model.TotalMonthlyRevenue.ToString("N2")
+                </div>
+                <div class="details-item">
+                    <strong><i class='bx bx-calendar'></i> Acquired:</strong>
+                    @Model.AcquisitionDate.ToString("dd MMM yyyy")
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="details-item">
+                        <strong><i class='bx bx-comment-dots'></i> Description:</strong>
+                        <p>@Model.Description</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Financial Overview -->
+        <div class="col-md-6">
+            <div class="details-section">
+                <h4 class="details-heading"><i class='bx bx-line-chart'></i> Financial Overview</h4>
+                <div class="details-item">
+                    <strong>Total Monthly Rent:</strong>
+                    R @Model.MonthlyRent.ToString("N2")
+                </div>
+                <div class="details-item">
+                    <strong>Average Rent per Unit:</strong>
+                    R @Model.AverageRentPerUnit.ToString("N2")
+                </div>
+                <div class="details-item">
+                    <strong>Occupancy Rate:</strong>
+                    @Model.OccupancyRate%
+                </div>
+                <div class="details-item">
+                    <strong>Annual Revenue:</strong>
+                    R @((Model.TotalMonthlyRevenue * 12).ToString("N2"))
+                </div>
+                <div class="details-item">
+                    <strong>Maintenance Budget:</strong>
+                    R @((Model.MonthlyRent * 0.1).ToString("N2"))/mo
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Property Images + Key Features -->
+    <div class="property-gallery-section mb-4">
+
+        <!-- Image Carousel -->
+        <div id="propertyCarousel" class="carousel slide mb-3" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                @if (Model.PropertyImages != null && Model.PropertyImages.Any())
+                {
+                    int index = 0;
+                    foreach (var img in Model.PropertyImages)
+                    {
+                        <div class="carousel-item @(index == 0 ? "active" : "")">
+                            <img src="@img" class="d-block w-100 gallery-img" alt="Property Image" /> 
+                        </div>
+                        index++;
+                    }
+                }
+                else
+                {
+                    <div class="carousel-item active">
+                        <img src="/images/no-image.jpg" class="d-block w-100 gallery-img" alt="No Image">
+                    </div>
+                }
+            </div>
+
+            <!-- Controls -->
+            <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+
+        <!-- Features Row -->
+        <div class="feature-strip">
+            <span><i class='bx bx-bed'></i> @Model.Bedrooms Bed</span>
+            <span><i class='bx bx-bath'></i> @Model.Bathrooms Bath</span>
+            <span><i class='bx bx-car'></i> @Model.Parking Parking</span>
+            <span><i class='bx bx-square'></i> @Model.NumberOfUnits Units</span>
+        </div>
+
+        <!-- Short amenity style tags -->
+        <div class="amenities-strip mt-2">
+            @if (Model.Description != null)
+            {
+                <span><i class='bx bx-info-circle'></i> Description Available</span>
+            }
+
+            <span class="tag">Prepaid Electricity</span>
+            <span class="tag">Free WiFi</span>
+            <span class="tag">Pet Friendly</span>
+        </div>
+    </div>
+
+
+    <!-- Unit Breakdown + Contact Agent -->
+    <div class="row mt-4">
+        <!-- Unit Breakdown Table -->
+        <div class="col-md-8">
+            <h4><i class='bx bx-list-ul'></i> Unit Breakdown</h4>
+            @if (units.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Unit Number</th>
+                                <th>Tenant</th>
+                                <th>Rent Amount</th>
+                                <th>Lease End Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var unit in units)
+                            {
+                                <tr>
+                                    <td>@unit.UnitNumber</td>
+                                    <td>@(string.IsNullOrEmpty(unit.CurrentTenantName) ? "Vacant" : unit.CurrentTenantName)</td>
+                                    <td>R @unit.Rent.ToString("N0")</td>
+                                    <td>@(unit.LeaseEndDate?.ToString("dd MMM yyyy") ?? "-")</td>
+                                    <td>
+                                        @if (unit.Status == "Occupied")
+                                        {
+                                            <span class="status-label approved">Occupied</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="status-label pending">Vacant</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">No units found for this property.</div>
+            }
+        </div>
+
+        <!-- Contact Agent Card -->
+        <div class="col-md-4 ps-md-3">
+            <div class="contact-section">
+                <div class="contact-agent">Contact Agent</div>
+
+                <div class="show-contact-number" id="showContactBtn">
+                    <i class='bx bx-phone'></i>
+                    <span>Show Contact Number</span>
+                </div>
+
+                <div class="contact-number-display" id="contactNumber" style="display: none;">
+                    <i class='bx bx-phone'></i>
+                    <span class="phone-number">+27 11 555 1234</span>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-field">
+                        <i class='bx bx-user'></i>
+                        <input type="text" placeholder="Your Name">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-field">
+                        <i class='bx bx-envelope'></i>
+                        <input type="email" placeholder="Your Email">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <div class="input-field">
+                        <i class='bx bx-mobile-alt'></i>
+                        <input type="tel" placeholder="Your Mobile Number">
+                    </div>
+                </div>
+
+                <div class="message-input">
+                    <div class="input-field">
+                        <i class='bx bx-message'></i>
+                        <textarea placeholder="I'm interested in this property">I'm interested in this property</textarea>
+                    </div>
+                </div>
+
+                <br />
+
+                <button class="send-message-btn">
+                    <i class='bx bx-send'></i>
+                    <span>Send Message</span>
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mt-4">
+        <h4>Property Actions</h4>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-controller="Maintenance" asp-action="Create" class="btn-action">
+                <i class='bx bx-wrench'></i> Report Maintenance
+            </a>
+            <a asp-controller="Leases" asp-action="Create" class="btn-action">
+                <i class='bx bx-contract'></i> Add New Lease
+            </a>
+            <a href="#" class="btn-action">
+                <i class='bx bx-line-chart'></i> View Financial Report
+            </a>
+            <a href="#" class="btn-action">
+                <i class='bx bx-history'></i> View History
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const showContactBtn = document.getElementById('showContactBtn');
+        const contactNumber = document.getElementById('contactNumber');
+
+        showContactBtn.addEventListener('click', function() {
+            showContactBtn.style.display = 'none';
+            contactNumber.style.display = 'flex';
+        });
+    });
+</script>
+
+<style>
+    .property-header {
+        background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+        color: white;
+    }
+
+    .status-badge {
+        font-size: 1.1rem;
+        font-weight: 600;
+    }
+
+    /* Contact Card */
+    .contact-section {
+        background-color: #f8f9fa;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        font-family: Arial, sans-serif;
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .contact-agent {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .show-contact-number {
+        background-color: #007bff;
+        color: white;
+        padding: 12px;
+        border-radius: 5px;
+        text-align: center;
+        margin-bottom: 15px;
+        cursor: pointer;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .show-contact-number:hover {
+            background-color: #0056b3;
+        }
+
+    .contact-number-display {
+        background-color: #e8f5e8;
+        border: 1px solid #28a745;
+        border-radius: 5px;
+        padding: 12px;
+        text-align: center;
+        margin-bottom: 15px;
+        font-weight: bold;
+        color: #155724;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .input-group {
+        margin-bottom: 15px;
+    }
+
+    .input-field {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+        .input-field i {
+            position: absolute;
+            left: 12px;
+            color: #666;
+            font-size: 18px;
+            z-index: 1;
+        }
+
+        .input-field input,
+        .input-field textarea {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+        }
+
+            .input-field input:focus,
+            .input-field textarea:focus {
+                outline: none;
+                border-color: #007bff;
+                box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+            }
+
+        .input-field textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+    .send-message-btn {
+        width: 100%;
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: background-color 0.3s;
+    }
+
+        .send-message-btn:hover {
+            background-color: #218838;
+        }
+
+    .bx {
+        font-size: 18px;
+    }
+
+    .gallery-img {
+        height: 350px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+
+    .feature-strip {
+        display: flex;
+        gap: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+    }
+
+        .feature-strip i {
+            color: var(--primary);
+            margin-right: 6px;
+        }
+
+    .amenities-strip .tag {
+        background: #eef5ff;
+        padding: 6px 12px;
+        margin-right: 8px;
+        border-radius: 6px;
+        color: #0056b3;
+        font-size: 14px;
+    }
+
+    .amenities-strip i {
+        margin-right: 6px;
+    }
+
+</style>

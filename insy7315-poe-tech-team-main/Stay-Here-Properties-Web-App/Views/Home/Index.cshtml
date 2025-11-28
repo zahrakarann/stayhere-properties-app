@@ -1,0 +1,280 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    var userRole = (ViewBag.UserRole as string ?? "ProspectiveTenant").Trim();
+
+    string displayRole = userRole switch
+    {
+        "ProspectiveTenant" => "Prospective Tenant",
+        "PropertyManager" => "Property Manager",
+        _ => userRole
+    };
+}
+
+@if (TempData["AlertMessage"] != null)
+{
+    <div class="alert alert-info alert-dismissible fade show" role="alert">
+        <strong>@TempData["AlertMessage"]</strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="alert alert-primary" role="alert">
+    <h4><i class='bx bx-user'></i> Welcome, @displayRole!</h4>
+    <p class="mb-0">Last login: @DateTime.Now.ToString("dd MMM yyyy HH:mm")</p>
+</div>
+
+<div class="container">
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>StayHereProperties Portal</h1>
+            <p>Streamline property management, tenant communications, maintenance tracking, and financial oversight from one central platform.</p>
+        </div>
+    </section>
+
+    <!-- Stats (Admin Only) -->
+    @if (userRole == "Admin")
+    {
+        <div class="pm-claim-review-wrapper mt-4">
+            <h3 class="text-center mb-4"><i class='bx bx-bar-chart-alt-2'></i> Dashboard Overview</h3>
+
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="stat-box text-center">
+                        <i class='bx bx-user' style="font-size: 2rem;"></i>
+                        <h4>@(ViewBag.TotalUsers ?? 0)</h4>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box text-center">
+                        <i class='bx bx-building-house' style="font-size: 2rem;"></i>
+                        <h4>@(ViewBag.TotalProperties ?? 0)</h4>
+                        <p>Total Properties</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box text-center">
+                        <i class='bx bx-file' style="font-size: 2rem;"></i>
+                        <h4>@(ViewBag.TotalLeases ?? 0)</h4>
+                        <p>Total Leases</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box text-center">
+                        <i class='bx bx-line-chart' style="font-size: 2rem;"></i>
+                        <h4>@(ViewBag.OccupancyRate ?? 0)%</h4>
+                        <p>Occupancy Rate</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Dashboard Tiles -->
+
+    <div class="card-container mt-4" style="display:flex; flex-wrap:wrap; gap:1.5rem; justify-content:center;">
+
+        @* ====================== ADMIN ONLY ====================== *@
+        @if (userRole == "Admin")
+        {
+            <!-- Reports -->
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-line-chart'></i></div>
+                <div class="card-content">
+                    <h2>Reports</h2>
+                    <p>Generate and download monthly reports</p>
+                    <a asp-controller="Reports" asp-action="Index" class="btn-action">View Reports</a>
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-user-plus'></i></div>
+                <div class="card-content">
+                    <h2>User Management</h2>
+                    <p>Add, edit and manage system users</p>
+                    <a asp-controller="Admin" asp-action="Users" class="btn-action">Manage Users</a>
+                </div>
+            </div>
+
+            <!-- Communication Console -->
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-chat'></i></div>
+                <div class="card-content">
+                    <h2>Communication</h2>
+                    <p>Send broadcasts and manage escalations</p>
+                    <a asp-controller="Communication" asp-action="Index" class="btn-action">Open Console</a>
+                </div>
+            </div>
+        }
+
+        @* ====================== PROPERTY MANAGER ====================== *@
+        @if (userRole == "PropertyManager")
+        {
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-building-house'></i></div>
+                <div class="card-content">
+                    <h2>Properties</h2>
+                    <p>Manage your rental portfolio</p>
+                    <a asp-controller="Properties" asp-action="Index" class="btn-action">Manage Properties</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-file'></i></div>
+                <div class="card-content">
+                    <h2>Leases</h2>
+                    <p>Manage leases and documents</p>
+                    <a asp-controller="Leases" asp-action="Index" class="btn-action">Manage Leases</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-wrench'></i></div>
+                <div class="card-content">
+                    <h2>Maintenance</h2>
+                    <p>View and assign maintenance tasks</p>
+                    <a asp-controller="Maintenance" asp-action="Index" class="btn-action">View Issues</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-chat'></i></div>
+                <div class="card-content">
+                    <h2>Communication</h2>
+                    <p>Send broadcasts and manage escalations</p>
+                    <a asp-controller="Communication" asp-action="Index" class="btn-action">Open Console</a>
+                </div>
+            </div>
+        }
+
+        @* ====================== TENANT ====================== *@
+        @if (userRole == "Tenant")
+        {
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-file'></i></div>
+                <div class="card-content">
+                    <h2>My Lease</h2>
+                    <p>View your lease and payment status</p>
+                    <a asp-controller="Leases" asp-action="Index" class="btn-action">My Lease</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-wrench'></i></div>
+                <div class="card-content">
+                    <h2>Maintenance</h2>
+                    <p>Report an issue with photos</p>
+                    <a asp-controller="Maintenance" asp-action="Index" class="btn-action">Submit Issue</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-robot'></i></div>
+                <div class="card-content">
+                    <h2>AI Chatbot</h2>
+                    <p>Ask questions or escalate issues</p>
+                    <a asp-controller="Chatbot" asp-action="Index" class="btn-action">Open Chat</a>
+                </div>
+            </div>
+        }
+
+        @* ====================== PROSPECTIVE TENANT ====================== *@
+        @if (userRole == "ProspectiveTenant")
+        {
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-building-house'></i></div>
+                <div class="card-content">
+                    <h2>Browse Properties</h2>
+                    <p>Browse available rentals and apply online</p>
+                    <a asp-controller="Properties" asp-action="Index" class="btn-action">Browse Properties</a>
+                </div>
+            </div>
+        }
+
+        @* ====================== CARETAKER ====================== *@
+        @if (userRole == "Caretaker")
+        {
+            <div class="card">
+                <div class="card-icon"><i class='bx bx-list-check'></i></div>
+                <div class="card-content">
+                    <h2>Task Board</h2>
+                    <p>Track and update assigned maintenance tasks</p>
+                    <a asp-controller="Maintenance" asp-action="MyTasks" class="btn-action">My Task Board</a>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="pm-claim-review-wrapper mt-4">
+        <h3 class="text-center mb-4"><i class='bx bx-time-five'></i> Recent Activity</h3>
+
+        <div class="activity-timeline">
+            <div class="activity-item">
+                <i class='bx bx-check-circle text-success'></i>
+                <div class="activity-content">
+                    <strong>Payment Received</strong>
+                    <p>Tenant John Doe paid R 5,000 for Unit B</p>
+                    <small>2 hours ago</small>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <i class='bx bx-wrench text-warning'></i>
+                <div class="activity-content">
+                    <strong>Maintenance Reported</strong>
+                    <p>New issue: Kitchen sink leak at Unit B</p>
+                    <small>5 hours ago</small>
+                </div>
+            </div>
+
+            <div class="activity-item">
+                <i class='bx bx-calendar-exclamation text-info'></i>
+                <div class="activity-content">
+                    <strong>Lease Expiring</strong>
+                    <p>Lease for Unit 3 Birchleigh expires in 7 days</p>
+                    <small>1 day ago</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .activity-timeline {
+        border-left: 3px solid var(--primary);
+        margin-left: 10px;
+        padding-left: 20px;
+    }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        position: relative;
+    }
+
+        .activity-item i {
+            font-size: 24px;
+            margin-right: 15px;
+            background: white;
+            z-index: 2;
+        }
+
+        .activity-item:before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 12px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid white;
+        }
+</style>

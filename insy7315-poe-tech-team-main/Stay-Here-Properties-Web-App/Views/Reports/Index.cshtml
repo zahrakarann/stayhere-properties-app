@@ -1,0 +1,262 @@
+﻿@model List<StayHereProperties.Models.Report>
+@{
+    ViewData["Title"] = "Reports & Analytics";
+}
+
+<div class="pm-claim-review-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-line-chart'></i> Reports & Analytics</h2>
+        <div class="d-flex gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn-action">
+                <i class='bx bx-arrow-back'></i> Back To Dashboard
+            </a>
+            <a asp-controller="Reports" asp-action="Generate" class="btn-action">
+                <i class='bx bx-plus'></i> Generate Report
+            </a>
+        </div>
+    </div>
+
+    <!-- Report Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@(ViewBag.TotalReports ?? 0)</h4>
+                <p>Total Reports</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@(ViewBag.AnnualRevenue ?? "R 0")</h4>
+                <p>Annual Revenue</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@(ViewBag.OccupancyRate ?? "0%")</h4>
+                <p>Occupancy Rate</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-box text-center">
+                <h4>@(ViewBag.AvgResponseTime ?? "0h")</h4>
+                <p>Avg. Response Time</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Report Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="report-card">
+                <div class="report-icon">
+                    <i class='bx bx-money'></i>
+                </div>
+                <div class="report-content">
+                    <h5>Financial Reports</h5>
+                    <p>Revenue, expenses, and profit analysis</p>
+                    <div class="report-actions">
+                        <a asp-controller="Reports" asp-action="Financial" class="btn btn-outline-primary btn-sm">
+                            View Report
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="alert('Download financial report')">
+                            <i class='bx bx-download'></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <div class="report-icon">
+                    <i class='bx bx-building-house'></i>
+                </div>
+                <div class="report-content">
+                    <h5>Occupancy Reports</h5>
+                    <p>Property occupancy rates and trends</p>
+                    <div class="report-actions">
+                        <a asp-controller="Reports" asp-action="Occupancy" class="btn btn-outline-primary btn-sm">
+                            View Report
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="alert('Download occupancy report')">
+                            <i class='bx bx-download'></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="report-card">
+                <div class="report-icon">
+                    <i class='bx bx-wrench'></i>
+                </div>
+                <div class="report-content">
+                    <h5>Maintenance Reports</h5>
+                    <p>Maintenance performance and costs</p>
+                    <div class="report-actions">
+                        <a asp-controller="Reports" asp-action="Maintenance" class="btn btn-outline-primary btn-sm">
+                            View Report
+                        </a>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="alert('Download maintenance report')">
+                            <i class='bx bx-download'></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Reports -->
+    <div class="reports-section">
+        <h4 class="section-title mb-4"><i class='bx bx-history'></i> Recent Reports</h4>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Report Name</th>
+                            <th>Type</th>
+                            <th>Generated On</th>
+                            <th>Period</th>
+                            <th>Size</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var report in Model)
+                        {
+                            var createdDate = report.CreatedAt.ToDateTime();
+                            var startDate = report.Dates?.ContainsKey("start") == true ? report.Dates["start"].ToDateTime() : (DateTime?)null;
+                            var endDate = report.Dates?.ContainsKey("end") == true ? report.Dates["end"].ToDateTime() : (DateTime?)null;
+                            var period = startDate.HasValue && endDate.HasValue
+                            ? $"{startDate.Value:MMM yyyy} - {endDate.Value:MMM yyyy}"
+                            : createdDate.ToString("MMM yyyy");
+                            var sizeInMB = report.Size > 0 ? $"{report.Size / 1024 / 1024:F1} MB" : "N/A";
+
+                            <tr>
+                                <td>@report.Title</td>
+                                <td><span class="badge bg-primary">@report.Type</span></td>
+                                <td>@createdDate.ToString("dd MMM yyyy")</td>
+                                <td>@period</td>
+                                <td>@sizeInMB</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-controller="Reports" asp-action="Details" asp-route-id="@report.Id" class="btn btn-outline-primary">
+                                            <i class='bx bx-show'></i>
+                                        </a>
+                                        <button class="btn btn-outline-success" onclick="alert('Download report functionality')">
+                                            <i class='bx bx-download'></i>
+                                        </button>
+                                        <button class="btn btn-outline-info" onclick="alert('Share report functionality')">
+                                            <i class='bx bx-share-alt'></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <i class='bx bx-info-circle'></i> No reports found. <a asp-controller="Reports" asp-action="Generate">Generate your first report</a>.
+            </div>
+        }
+    </div>
+
+   
+    
+</div>
+
+<style>
+    .report-card {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+        height: 100%;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+    .report-icon {
+        text-align: center;
+        margin-bottom: 1rem;
+    }
+
+        .report-icon i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+    .report-content {
+        flex: 1;
+        text-align: center;
+    }
+
+        .report-content h5 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .report-content p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+    .report-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+    }
+
+    .reports-section {
+        background: var(--background);
+        padding: 2rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .section-title {
+        color: var(--primary);
+        font-weight: 600;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--card-bg);
+    }
+
+    .table th {
+        background-color: var(--primary);
+        color: white;
+        font-family: "Merriweather", serif;
+    }
+
+    .action-section {
+        background: var(--background);
+        padding: 1.5rem;
+        border-radius: 10px;
+        border: 1px solid var(--card-bg);
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+</style>

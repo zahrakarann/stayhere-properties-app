@@ -1,0 +1,148 @@
+﻿@model StayHereProperties.Models.Property
+@{
+    ViewData["Title"] = "Edit Property";
+}
+
+<div class="d-flex justify-content-center align-items-center min-vh-100">
+    <div class="wrapper mx-auto">
+        <h2 class="text-center mb-4"><i class='bx bx-edit'></i> Edit Property</h2>
+
+        <form id="editPropertyForm" method="post" asp-action="Edit" asp-route-id="@Model.Id" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <div class="input-with-icon mb-3">
+                <input asp-for="PropertyName" class="form-control" placeholder="Property Name" required />
+                <i class='bx bx-building-house'></i>
+                <span asp-validation-for="PropertyName" class="text-danger"></span>
+            </div>
+
+            <div class="input-with-icon mb-3">
+                <input asp-for="Address" class="form-control" placeholder="Full Address" required />
+                <i class='bx bx-map'></i>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-with-icon mb-3">
+                        <input asp-for="City" class="form-control" placeholder="City" required />
+                        <i class='bx bx-buildings'></i>
+                        <span asp-validation-for="City" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-with-icon mb-3">
+                        <input asp-for="PostalCode" class="form-control" placeholder="Postal Code" />
+                        <i class='bx bx-map-pin'></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-with-icon mb-3">
+                        <input type="number" asp-for="NumberOfUnits" class="form-control" placeholder="Number of Units" min="1" required />
+                        <i class='bx bx-home'></i>
+                        <span asp-validation-for="NumberOfUnits" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-with-icon mb-3">
+                        <input type="number" asp-for="MonthlyRent" class="form-control" placeholder="Monthly Rent (R)" min="0" step="0.01" required />
+                        <i class='bx bx-money'></i>
+                        <span asp-validation-for="MonthlyRent" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-with-icon mb-3">
+                <select asp-for="PropertyType" class="form-control" required>
+                    <option value="">Select Property Type</option>
+                    <option value="House">House</option>
+                    <option value="Apartment">Apartment</option>
+                    <option value="Complex">Complex</option>
+                    <option value="Estate">Estate</option>
+                    <option value="Townhouse">Townhouse</option>
+                </select>
+                <i class='bx bx-category'></i>
+                <span asp-validation-for="PropertyType" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Bedrooms" class="control-label"></label>
+                <input asp-for="Bedrooms" class="form-control" />
+                <span asp-validation-for="Bedrooms" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="Bathrooms" class="control-label"></label>
+                <input asp-for="Bathrooms" class="form-control" />
+                <span asp-validation-for="Bathrooms" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="Parking" class="control-label"></label>
+                <input asp-for="Parking" class="form-control" />
+                <span asp-validation-for="Parking" class="text-danger"></span>
+            </div>
+
+
+            <div class="input-with-icon mb-3">
+                <textarea asp-for="Description" class="form-control" placeholder="Property description, amenities, features..." rows="3"></textarea>
+                <i class='bx bx-comment-dots'></i>
+            </div>
+
+            <div class="input-with-icon mb-3">
+                <input type="file" id="PropertyImages" name="PropertyImages" class="form-control" multiple accept="image/*" />
+                <i class='bx bx-image'></i>
+            </div>
+
+            @if (Model.PropertyImages != null && Model.PropertyImages.Any())
+            {
+                <div class="mb-3">
+                    <label>Current Images:</label>
+                    <div class="d-flex gap-2 flex-wrap">
+                        @foreach (var image in Model.PropertyImages)
+                        {
+                            <img src="@image" alt="Property Image" style="width: 100px; height: 100px; object-fit: cover; border-radius: 5px;" />
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex gap-3 mb-3">
+                <button type="submit" class="btn btn-primary rounded flex-grow-1">
+                    <i class='bx bx-save'></i> Update Property
+                </button>
+            </div>
+
+            <div class="d-flex gap-3">
+                <a asp-controller="Properties" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-primary rounded flex-grow-1">
+                    <i class='bx bx-arrow-back'></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('editPropertyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="bx bx-loader bx-spin"></i> Updating...';
+            submitBtn.disabled = true;
+
+            // Submit the form
+            setTimeout(function() {
+                document.getElementById('editPropertyForm').submit();
+            }, 500);
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

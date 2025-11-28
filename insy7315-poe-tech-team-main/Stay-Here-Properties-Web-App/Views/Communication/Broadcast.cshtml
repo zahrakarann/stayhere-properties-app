@@ -1,0 +1,308 @@
+﻿@{
+    ViewData["Title"] = "Send Broadcast Announcement";
+}
+
+<div class="pm-claim-review-wrapper">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class='bx bx-bullhorn'></i> Send Broadcast</h2>
+        <a asp-controller="Communication" asp-action="Index" class="btn-action">
+            <i class='bx bx-arrow-back'></i> Back to Communication Console
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column - Broadcast Form -->
+        <div class="col-md-8">
+            <!-- Selected Issue Banner -->
+            <div id="selectedIssueBanner" class="status-banner mb-4" style="display:none;">
+                <h4 id="selectedIssueText" class="mb-0"></h4>
+            </div>
+
+            <!-- Broadcast Form -->
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-edit'></i> Compose Announcement</h4>
+                <form id="broadcastForm">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Quick Issue:</label>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button type="button" class="btn btn-outline-primary quick-btn" onclick="setQuickMessage(this, 'Water supply will be interrupted tomorrow.', 'primary')">
+                                <i class='bx bx-water'></i> Water
+                            </button>
+                            <button type="button" class="btn btn-outline-warning quick-btn" onclick="setQuickMessage(this, 'Power outage scheduled from 10am to 2pm.', 'warning')">
+                                <i class='bx bx-bolt'></i> Power
+                            </button>
+                            <button type="button" class="btn btn-outline-info quick-btn" onclick="setQuickMessage(this, 'Internet maintenance will cause slow connectivity.', 'info')">
+                                <i class='bx bx-wifi'></i> Internet
+                            </button>
+                            <button type="button" class="btn btn-outline-success quick-btn" onclick="setQuickMessage(this, 'Garbage collection delayed today.', 'success')">
+                                <i class='bx bx-trash'></i> Garbage
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary quick-btn" onclick="setQuickMessage(this, '', 'secondary')">
+                                <i class='bx bx-edit'></i> Other
+                            </button>
+                        </div>
+                        <small class="text-muted d-block mt-1">Click a button to auto-fill the message, or type your own.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="broadcastTitle" class="form-label fw-bold">Title</label>
+                        <input type="text" class="form-control" id="broadcastTitle" placeholder="Announcement title" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="broadcastMessage" class="form-label fw-bold">Message</label>
+                        <textarea class="form-control" id="broadcastMessage" rows="5" placeholder="Write your announcement..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="broadcastRecipients" class="form-label fw-bold">Recipients</label>
+                        <select class="form-select" id="broadcastRecipients" multiple required>
+                            <option value="managers">Property Managers</option>
+                            <option value="tenants">All Tenants</option>
+                            <option value="caretakers">Caretakers</option>
+                        </select>
+                        <small class="text-muted">Hold Ctrl (Cmd on Mac) to select multiple</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class='bx bx-send'></i> Send Broadcast
+                    </button>
+                </form>
+
+                <div id="broadcastFeedback" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Right Column - Quick Actions & Tips -->
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="action-section">
+                <h4 class="section-title"><i class='bx bx-cog'></i> Quick Actions</h4>
+                <div class="action-buttons">
+                    <button class="btn btn-info" onclick="alert('Preview broadcast functionality')">
+                        <i class='bx bx-show'></i> Preview
+                    </button>
+                    <button class="btn btn-secondary" onclick="alert('Save draft functionality')">
+                        <i class='bx bx-save'></i> Save Draft
+                    </button>
+                    <button class="btn btn-warning" onclick="alert('Schedule broadcast functionality')">
+                        <i class='bx bx-calendar'></i> Schedule
+                    </button>
+                </div>
+            </div>
+
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-info-square'></i> Quick Info</h4>
+                <div class="quick-info">
+                    <div class="info-item">
+                        <i class='bx bx-time-five'></i>
+                        <span>Last Broadcast: <strong>@DateTime.Now.AddDays(-2).ToString("dd MMM yyyy")</strong></span>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-user'></i>
+                        <span>Created By: <strong>Admin User</strong></span>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-envelope'></i>
+                        <span>Default Recipients: <strong>All Tenants</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips Section -->
+            <div class="detail-section">
+                <h4 class="section-title"><i class='bx bx-info-square'></i> Tips</h4>
+                <div class="quick-info">
+                    <div class="info-item">
+                        <i class='bx bx-bulb'></i>
+                        <span>Keep messages short and clear for tenants.</span>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-time-five'></i>
+                        <span>Send broadcasts at optimal times for engagement.</span>
+                    </div>
+                    <div class="info-item">
+                        <i class='bx bx-user'></i>
+                        <span>Target specific recipients to avoid unnecessary notifications.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const broadcastForm = document.getElementById('broadcastForm');
+        const feedback = document.getElementById('broadcastFeedback');
+        const broadcastMessage = document.getElementById('broadcastMessage');
+        const selectedBanner = document.getElementById('selectedIssueBanner');
+        const selectedText = document.getElementById('selectedIssueText');
+        let activeBtn = null;
+
+        function setQuickMessage(btn, msg, color) {
+            broadcastMessage.value = msg;
+
+            if (activeBtn) activeBtn.classList.remove('active-quick-btn');
+            btn.classList.add('active-quick-btn');
+            activeBtn = btn;
+
+            if (msg) {
+                selectedText.textContent = msg;
+                selectedBanner.style.display = 'block';
+                selectedBanner.className = `status-banner status-${color} mb-4`;
+            } else {
+                selectedBanner.style.display = 'none';
+            }
+        }
+
+        broadcastForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = document.getElementById('broadcastTitle').value.trim();
+            const message = broadcastMessage.value.trim();
+            const recipients = Array.from(document.getElementById('broadcastRecipients').selectedOptions).map(o => o.value);
+
+            if (!title || !message || recipients.length === 0) {
+                feedback.innerHTML = `<p class="text-danger">Please fill all fields and select at least one recipient.</p>`;
+                return;
+            }
+
+            feedback.innerHTML = `<p class="text-success">Broadcast sent to: ${recipients.join(', ')}</p>`;
+            broadcastForm.reset();
+            selectedBanner.style.display = 'none';
+            if (activeBtn) activeBtn.classList.remove('active-quick-btn');
+        });
+    </script>
+
+    <style>
+        .detail-section, .action-section {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--card-bg);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+            /* left color strip */
+            .detail-section::before,
+            .action-section::before {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 5px;
+                height: 100%;
+                border-radius: 10px 0 0 10px;
+            }
+
+            .detail-section::before {
+                background-color: #D9981E;
+            }
+            /* golden strip */
+            .action-section::before {
+                background-color: #17a2b8;
+            }
+        /* blue strip */
+
+        .section-title {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--card-bg);
+        }
+
+        .form-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        #broadcastMessage, #broadcastTitle, #broadcastRecipients {
+            background: white;
+            color: var(--text-dark);
+            border-radius: 6px;
+            border: 1px solid var(--card-bg);
+        }
+
+        #broadcastFeedback p {
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #D9981E;
+            border: none;
+        }
+
+            .btn-primary:hover {
+                background: #c8851b;
+            }
+
+        .quick-btn.active-quick-btn {
+            filter: brightness(85%);
+        }
+
+        .status-banner {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+        }
+
+        .status-primary {
+            background: #0d6efd;
+        }
+
+        .status-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .status-info {
+            background: #17a2b8;
+        }
+
+        .status-success {
+            background: #198754;
+        }
+
+        .status-secondary {
+            background: #6c757d;
+        }
+
+        .quick-info {
+            background: rgba(217, 152, 30, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--card-bg);
+        }
+
+            .info-item:last-child {
+                border-bottom: none;
+            }
+
+            .info-item i {
+                font-size: 1.25rem;
+                margin-right: 1rem;
+                color: var(--primary);
+                width: 1.5rem;
+            }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+            .action-buttons .btn {
+                text-align: left;
+            }
+    </style>
+}
